@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  ArrowLeft,
   Bookmark,
   CheckCircle2,
   Clock,
@@ -37,7 +38,9 @@ export function WatchPage() {
   } = useScrollify();
 
   const video = useMemo(
-    () => posts.find((p) => p.id === videoId && p.type === 'video') || posts.find((p) => p.type === 'video')!,
+    () =>
+      posts.find((p) => p.id === videoId && p.type === 'video') ||
+      posts.find((p) => p.type === 'video')!,
     [posts, videoId]
   );
 
@@ -54,21 +57,12 @@ export function WatchPage() {
   const [askInput, setAskInput] = useState('');
   const [askThread, setAskThread] = useState<
     { role: 'user' | 'ai'; text: string; timestamp?: string; seconds?: number }[]
-  >(() =>
-    video.askVideoQA
-      ? [
-          {
-            role: 'ai',
-            text: `Ask This Video is ready (simulated preview). Ask a question about "${video.title}" or pick a prompt below.`,
-          },
-        ]
-      : [
-          {
-            role: 'ai',
-            text: 'Ask This Video preview ready. Select a sample question below to jump to key moments.',
-          },
-        ]
-  );
+  >(() => [
+    {
+      role: 'ai',
+      text: `Ask This Video is ready (simulated preview). Ask a question about "${video.title}" or pick a prompt below.`,
+    },
+  ]);
 
   const postComments = getCommentsForPost(video.id);
   const isLiked = likedPostIds.includes(video.id);
@@ -87,7 +81,10 @@ export function WatchPage() {
     video.captionsByLang?.[selectedCaptionLang] ||
     `[${selectedCaptionLang} simulated caption] ${video.caption}`;
 
-  const handleAskSubmit = (questionText: string, preset?: { timestamp: string; seconds: number; answer: string }) => {
+  const handleAskSubmit = (
+    questionText: string,
+    preset?: { timestamp: string; seconds: number; answer: string }
+  ) => {
     const q = questionText.trim();
     if (!q) return;
     if (preset) {
@@ -105,7 +102,10 @@ export function WatchPage() {
     }
 
     const matched = video.askVideoQA?.find((item) =>
-      q.toLowerCase().split(' ').some((w) => w.length > 3 && item.question.toLowerCase().includes(w))
+      q
+        .toLowerCase()
+        .split(' ')
+        .some((w) => w.length > 3 && item.question.toLowerCase().includes(w))
     );
     setAskThread((prev) => [
       ...prev,
@@ -119,7 +119,7 @@ export function WatchPage() {
           }
         : {
             role: 'ai',
-            text: `Simulated AI Note: Based on the video transcript for "${video.title}", check the breakdown around ${
+            text: `Simulated AI Note: Based on the transcript for "${video.title}", check the breakdown around ${
               video.chapters?.[1]?.time || '03:18'
             } (${video.chapters?.[1]?.title || 'Core section'}).`,
             timestamp: video.chapters?.[1]?.time || '03:18',
@@ -137,7 +137,15 @@ export function WatchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1380px] px-3 sm:px-6 py-4 sm:py-6">
+    <div className="mx-auto max-w-[1220px] px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to Home
+      </Link>
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-5">
           <SimulatedPlayer
@@ -162,7 +170,7 @@ export function WatchPage() {
                     <MediaImage
                       src={creator.avatar}
                       alt={creator.displayName}
-                      className="h-11 w-11 rounded-full object-cover ring-1 ring-white/15"
+                      className="h-11 w-11 rounded-full object-cover ring-1 ring-[var(--border-strong)]"
                     />
                   </Link>
                   <div>
@@ -173,9 +181,11 @@ export function WatchPage() {
                       >
                         {creator.displayName}
                       </Link>
-                      {creator.verified && <CheckCircle2 className="h-3.5 w-3.5 text-sky-400" />}
+                      {creator.verified && (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
+                      )}
                     </div>
-                    <p className="text-xs text-zinc-500">
+                    <p className="font-mono-num text-xs text-[var(--text-muted)]">
                       {formatCompactNumber(creator.followersCount)} followers
                     </p>
                   </div>
@@ -183,10 +193,10 @@ export function WatchPage() {
                     <button
                       type="button"
                       onClick={() => toggleFollow(creator.id)}
-                      className={`ml-2 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
+                      className={`pressable ml-2 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
                         following
-                          ? 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-zinc-200'
-                          : 'bg-white text-black hover:bg-zinc-200'
+                          ? 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                          : 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
                       }`}
                     >
                       {following ? 'Following' : 'Follow'}
@@ -199,33 +209,39 @@ export function WatchPage() {
                 <button
                   type="button"
                   onClick={() => toggleLikePost(video.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                  className={`pressable inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                     isLiked
-                      ? 'border-pink-500/40 bg-pink-500/15 text-pink-300'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-zinc-300 hover:bg-white/5'
+                      ? 'border-pink-500/40 bg-[var(--accent-soft-pink)] text-[var(--accent-pink)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <Heart className={`h-4 w-4 ${isLiked ? 'fill-pink-500 text-pink-500' : ''}`} />
-                  {formatCompactNumber(video.likesCount)}
+                  <Heart
+                    className={`h-4 w-4 ${isLiked ? 'fill-[var(--accent-pink)] text-[var(--accent-pink)]' : ''}`}
+                  />
+                  <span className="font-mono-num">{formatCompactNumber(video.likesCount)}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleSavePost(video.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                  className={`pressable inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                     isSaved
-                      ? 'border-violet-500/40 bg-violet-500/15 text-violet-300'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-zinc-300 hover:bg-white/5'
+                      ? 'border-violet-500/40 bg-[var(--accent-soft-violet)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-violet-400 text-violet-400' : ''}`} />
+                  <Bookmark
+                    className={`h-4 w-4 ${
+                      isSaved ? 'fill-[var(--accent-primary)] text-[var(--accent-primary)]' : ''
+                    }`}
+                  />
                   {isSaved ? 'Saved' : 'Save'}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => showToast('Video link copied to clipboard', 'info')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 cursor-pointer"
+                  className="pressable inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <Share2 className="h-4 w-4" />
                   Share
@@ -233,23 +249,25 @@ export function WatchPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-400">
-                <span>{formatCompactNumber(video.viewsCount)} views</span>
+            <div className="theme-surface rounded-2xl border p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+                <span className="font-mono-num">{formatCompactNumber(video.viewsCount)} views</span>
                 <span>·</span>
                 <span>{video.timestamp}</span>
                 <span>·</span>
                 <span>{video.category}</span>
                 <span>·</span>
-                <span className="text-emerald-400">{video.aiSafetyStatus}</span>
+                <span className="text-emerald-500 font-semibold">{video.aiSafetyStatus}</span>
               </div>
-              <p className="text-sm leading-relaxed text-zinc-200">{video.caption}</p>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                {video.caption}
+              </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {video.hashtags.map((tag) => (
                   <Link
                     key={tag}
                     to={`/search?q=${encodeURIComponent(tag)}`}
-                    className="text-xs font-medium text-sky-400 hover:underline"
+                    className="text-xs font-medium text-[var(--accent-blue)] hover:underline"
                   >
                     {tag}
                   </Link>
@@ -258,9 +276,9 @@ export function WatchPage() {
             </div>
           </div>
 
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4">
+          <section className="theme-surface rounded-2xl border p-4 sm:p-5 space-y-4">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-              Comments ({video.commentsCount})
+              Comments (<span className="font-mono-num">{video.commentsCount}</span>)
             </h2>
 
             <form onSubmit={handleCommentSubmit} className="flex items-center gap-3">
@@ -274,12 +292,12 @@ export function WatchPage() {
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Add a comment to this video..."
-                className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!commentText.trim()}
-                className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-40 cursor-pointer"
+                className="pressable rounded-xl scrollify-gradient px-4 py-2 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
               >
                 Comment
               </button>
@@ -287,7 +305,7 @@ export function WatchPage() {
 
             <div className="space-y-4 pt-2">
               {postComments.length === 0 ? (
-                <p className="text-xs text-zinc-500 py-4 text-center">
+                <p className="text-xs text-[var(--text-muted)] py-4 text-center">
                   No comments yet. Start the discussion above.
                 </p>
               ) : (
@@ -308,9 +326,9 @@ export function WatchPage() {
                           <span className="text-xs font-semibold text-[var(--text-primary)]">
                             {author.displayName}
                           </span>
-                          <span className="text-[11px] text-zinc-500">{c.timestamp}</span>
+                          <span className="text-[11px] text-[var(--text-muted)]">{c.timestamp}</span>
                         </div>
-                        <p className="mt-1 text-sm text-zinc-300">{c.text}</p>
+                        <p className="mt-1 text-sm text-[var(--text-secondary)]">{c.text}</p>
                       </div>
                     </div>
                   );
@@ -320,19 +338,20 @@ export function WatchPage() {
           </section>
         </div>
 
+        {/* Right AI Companion + Related */}
         <aside className="xl:col-span-4 space-y-5">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+          <div className="theme-surface rounded-2xl border overflow-hidden">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
               <span className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-                <Sparkles className="h-4 w-4 text-violet-400" />
+                <Sparkles className="h-4 w-4 text-[var(--accent-blue)]" />
                 Video AI Companion
               </span>
-              <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium text-violet-300">
+              <span className="rounded-full bg-[var(--accent-soft-violet)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
                 Simulated Preview
               </span>
             </div>
 
-            <div className="grid grid-cols-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-1 gap-1">
+            <div className="grid grid-cols-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 gap-1">
               {[
                 { id: 'ask' as const, label: 'Ask Video', icon: MessageSquare },
                 { id: 'intel' as const, label: 'Intelligence', icon: ListVideo },
@@ -346,8 +365,8 @@ export function WatchPage() {
                     onClick={() => setAiTab(t.id)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-semibold cursor-pointer ${
                       aiTab === t.id
-                        ? 'bg-[var(--bg-surface)] text-white shadow-xs'
-                        : 'text-zinc-400 hover:text-zinc-200'
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <TIcon className="h-3.5 w-3.5" />
@@ -366,8 +385,8 @@ export function WatchPage() {
                         key={idx}
                         className={`rounded-xl p-3 text-xs leading-relaxed ${
                           msg.role === 'user'
-                            ? 'ml-6 bg-violet-600/25 text-white border border-violet-500/30'
-                            : 'mr-2 bg-[var(--bg-elevated)] text-zinc-200 border border-[var(--border-subtle)]'
+                            ? 'ml-6 bg-[var(--accent-soft-violet)] text-[var(--text-primary)] border border-[var(--accent-primary)]/30'
+                            : 'mr-2 bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
                         }`}
                       >
                         <p>{msg.text}</p>
@@ -375,7 +394,7 @@ export function WatchPage() {
                           <button
                             type="button"
                             onClick={() => setSeekSeconds(msg.seconds!)}
-                            className="mt-2 inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] text-sky-300 hover:bg-sky-500/25 cursor-pointer"
+                            className="font-mono-num mt-2 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft-blue)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-blue)] cursor-pointer"
                           >
                             <Clock className="h-3 w-3" />
                             Jump to {msg.timestamp}
@@ -392,7 +411,7 @@ export function WatchPage() {
                           key={qa.question}
                           type="button"
                           onClick={() => handleAskSubmit(qa.question, qa)}
-                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-left text-[11px] text-zinc-300 hover:border-violet-500/50 hover:text-white cursor-pointer"
+                          className="pressable rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-left text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] cursor-pointer"
                         >
                           {qa.question}
                         </button>
@@ -412,11 +431,11 @@ export function WatchPage() {
                       value={askInput}
                       onChange={(e) => setAskInput(e.target.value)}
                       placeholder="Ask about this video..."
-                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="rounded-xl bg-violet-600 px-3 text-white hover:bg-violet-500 cursor-pointer"
+                      className="pressable rounded-xl bg-[var(--accent-primary)] px-3 text-white cursor-pointer"
                     >
                       <Send className="h-3.5 w-3.5" />
                     </button>
@@ -427,10 +446,10 @@ export function WatchPage() {
               {aiTab === 'intel' && (
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                       AI Summary
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-200">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {video.aiSummary ||
                         'Video Intelligence summarizes key insights, extracts chapters, and generates time-synced transcripts.'}
                     </p>
@@ -438,7 +457,7 @@ export function WatchPage() {
 
                   {video.chapters && (
                     <div>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                      <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                         Chapters (Click to seek)
                       </h3>
                       <div className="space-y-1.5">
@@ -447,10 +466,12 @@ export function WatchPage() {
                             key={ch.time}
                             type="button"
                             onClick={() => setSeekSeconds(ch.seconds)}
-                            className="flex w-full items-center gap-2.5 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-2 text-left text-xs hover:bg-white/10 cursor-pointer"
+                            className="pressable flex w-full items-center gap-2.5 rounded-lg bg-[var(--bg-elevated)] px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-hover)] cursor-pointer"
                           >
-                            <span className="font-mono text-[11px] text-sky-400">{ch.time}</span>
-                            <span className="text-zinc-200 truncate">{ch.title}</span>
+                            <span className="font-mono-num text-[11px] font-semibold text-[var(--accent-blue)]">
+                              {ch.time}
+                            </span>
+                            <span className="text-[var(--text-primary)] truncate">{ch.title}</span>
                           </button>
                         ))}
                       </div>
@@ -459,17 +480,19 @@ export function WatchPage() {
 
                   {video.transcript && (
                     <div>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2 flex items-center gap-1.5">
+                      <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">
                         <FileText className="h-3.5 w-3.5" />
                         Transcript Snippet
                       </h3>
                       <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
                         {video.transcript.map((row, idx) => (
-                          <div key={idx} className="text-xs text-zinc-300">
-                            <span className="font-mono text-[10px] text-violet-400 mr-2">
+                          <div key={idx} className="text-xs text-[var(--text-secondary)]">
+                            <span className="font-mono-num text-[10px] text-[var(--accent-primary)] mr-2">
                               [{row.time}]
                             </span>
-                            <span className="font-semibold text-white">{row.speaker}: </span>
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {row.speaker}:{' '}
+                            </span>
                             <span>{row.line}</span>
                           </div>
                         ))}
@@ -481,8 +504,8 @@ export function WatchPage() {
 
               {aiTab === 'lang' && (
                 <div className="space-y-3">
-                  <p className="text-xs text-zinc-400">
-                    Select a Language AI caption track to preview live subtitles directly on the video player:
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Select a Language AI caption track to preview live subtitles directly on the player:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {captionLanguages.map((lang) => (
@@ -490,10 +513,10 @@ export function WatchPage() {
                         key={lang}
                         type="button"
                         onClick={() => setSelectedCaptionLang(lang)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                        className={`pressable rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                           selectedCaptionLang === lang
-                            ? 'bg-violet-600 text-white'
-                            : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-zinc-300'
+                            ? 'bg-[var(--accent-primary)] text-white'
+                            : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                         }`}
                       >
                         {lang}
@@ -501,10 +524,12 @@ export function WatchPage() {
                     ))}
                   </div>
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+                    <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       Active {selectedCaptionLang} Caption Preview
                     </p>
-                    <p className="mt-1 text-xs text-white leading-relaxed">{activeCaptionLine}</p>
+                    <p className="mt-1 text-xs text-[var(--text-primary)] leading-relaxed">
+                      {activeCaptionLine}
+                    </p>
                   </div>
                 </div>
               )}
@@ -522,7 +547,7 @@ export function WatchPage() {
                   <Link
                     key={rel.id}
                     to={`/watch/${rel.id}`}
-                    className="flex gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 hover:border-[var(--border-strong)] transition-colors group"
+                    className="theme-surface pressable flex gap-3 rounded-xl border p-2 hover:border-[var(--border-strong)] group"
                   >
                     <div className="relative w-36 aspect-video shrink-0 overflow-hidden rounded-lg bg-black">
                       <MediaImage
@@ -530,18 +555,18 @@ export function WatchPage() {
                         alt={rel.title || rel.caption}
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                       />
-                      <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                      <span className="font-mono-num absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">
                         {rel.durationLabel}
                       </span>
                     </div>
                     <div className="min-w-0 flex-1 py-0.5">
-                      <h3 className="text-xs font-semibold text-[var(--text-primary)] line-clamp-2 group-hover:text-violet-300">
+                      <h3 className="text-xs font-semibold text-[var(--text-primary)] line-clamp-2 group-hover:text-[var(--accent-primary)]">
                         {rel.title || rel.caption}
                       </h3>
-                      <p className="mt-1 text-[11px] text-zinc-400 truncate">
+                      <p className="mt-1 text-[11px] text-[var(--text-secondary)] truncate">
                         {rCreator?.displayName}
                       </p>
-                      <p className="text-[10px] text-zinc-500">
+                      <p className="font-mono-num text-[10px] text-[var(--text-muted)]">
                         {formatCompactNumber(rel.viewsCount)} views · {rel.timestamp}
                       </p>
                     </div>
