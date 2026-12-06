@@ -66,15 +66,17 @@ export function SavedPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1180px] px-3 sm:px-6 py-5 space-y-6">
+    <div className="mx-auto max-w-[1100px] px-3 sm:px-6 py-5 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold flex items-center gap-2.5 text-[var(--text-primary)]">
-            <Bookmark className="h-6 w-6 text-violet-400" />
+            <Bookmark className="h-6 w-6 text-[var(--accent-primary)]" />
             Saved Library
           </h1>
-          <p className="text-sm text-zinc-400 mt-0.5">
-            {savedPosts.length} saved items · {savedShorts.length} Shorts · {collections.length} collections
+          <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+            <span className="font-mono-num">{savedPosts.length}</span> saved items ·{' '}
+            <span className="font-mono-num">{savedShorts.length}</span> Reels ·{' '}
+            <span className="font-mono-num">{collections.length}</span> collections
           </p>
         </div>
 
@@ -84,7 +86,9 @@ export function SavedPage() {
               type="button"
               onClick={() => setLayout('grid')}
               className={`rounded-lg p-1.5 cursor-pointer ${
-                layout === 'grid' ? 'bg-[var(--bg-elevated)] text-white' : 'text-zinc-500'
+                layout === 'grid'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)]'
               }`}
               aria-label="Grid layout"
             >
@@ -94,7 +98,9 @@ export function SavedPage() {
               type="button"
               onClick={() => setLayout('list')}
               className={`rounded-lg p-1.5 cursor-pointer ${
-                layout === 'list' ? 'bg-[var(--bg-elevated)] text-white' : 'text-zinc-500'
+                layout === 'list'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)]'
               }`}
               aria-label="List layout"
             >
@@ -105,7 +111,7 @@ export function SavedPage() {
           <button
             type="button"
             onClick={() => setCreatingCollection(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-black hover:bg-zinc-200 cursor-pointer"
+            className="pressable inline-flex items-center gap-1.5 rounded-xl bg-[var(--btn-solid-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--btn-solid-text)] cursor-pointer"
           >
             <FolderPlus className="h-4 w-4" />
             New Collection
@@ -116,16 +122,16 @@ export function SavedPage() {
       {creatingCollection && (
         <form
           onSubmit={handleCreateCollection}
-          className="rounded-2xl border border-violet-500/40 bg-[var(--bg-surface)] p-4 space-y-3"
+          className="animate-modal-in theme-surface rounded-2xl border border-[var(--accent-primary)]/40 p-4 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h2 className="text-sm font-bold text-[var(--text-primary)]">
               Create Saved Collection
             </h2>
             <button
               type="button"
               onClick={() => setCreatingCollection(false)}
-              className="text-zinc-400 hover:text-white cursor-pointer"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -136,7 +142,7 @@ export function SavedPage() {
               value={colName}
               onChange={(e) => setColName(e.target.value)}
               placeholder="Collection name (e.g. Color Grading Refs)"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               required
             />
             <input
@@ -144,13 +150,13 @@ export function SavedPage() {
               value={colDesc}
               onChange={(e) => setColDesc(e.target.value)}
               placeholder="Short description (optional)"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 cursor-pointer"
+              className="pressable inline-flex items-center gap-1 rounded-xl scrollify-gradient px-4 py-2 text-xs font-semibold text-white cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Collection
@@ -175,10 +181,10 @@ export function SavedPage() {
               setTab(t.id);
               setSelectedCollectionId(null);
             }}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`pressable shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === t.id && !selectedCollectionId
-                ? 'bg-white text-black'
-                : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-zinc-300'
+                ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
+                : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
             }`}
           >
             {t.label}
@@ -193,12 +199,9 @@ export function SavedPage() {
             return (
               <div
                 key={col.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col justify-between"
+                className="theme-surface rounded-2xl border overflow-hidden flex flex-col justify-between"
               >
-                <div
-                  onClick={() => setSelectedCollectionId(col.id)}
-                  className="cursor-pointer group"
-                >
+                <div onClick={() => setSelectedCollectionId(col.id)} className="cursor-pointer group">
                   <div className="h-36 bg-[var(--bg-elevated)] overflow-hidden relative">
                     {previewPost?.mediaUrl ? (
                       <MediaImage
@@ -207,27 +210,29 @@ export function SavedPage() {
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+                      <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
                         Empty collection
                       </div>
                     )}
-                    <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="font-mono-num absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
                       {col.postIds.length} items
                     </span>
                   </div>
                   <div className="p-4">
-                    <h2 className="font-display text-base font-bold text-[var(--text-primary)] group-hover:text-violet-300">
+                    <h2 className="font-display text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
                       {col.name}
                     </h2>
-                    <p className="mt-1 text-xs text-zinc-400 line-clamp-2">{col.description}</p>
+                    <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
+                      {col.description}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2.5 text-[11px] text-zinc-500">
+                <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
                   <span>{col.updatedAt}</span>
                   <button
                     type="button"
                     onClick={() => deleteCollection(col.id)}
-                    className="text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="text-rose-500 hover:underline inline-flex items-center gap-1 cursor-pointer font-semibold"
                   >
                     <Trash2 className="h-3 w-3" /> Delete
                   </button>
@@ -239,17 +244,17 @@ export function SavedPage() {
       ) : (
         <div className="space-y-6">
           {selectedCollectionId && (
-            <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5">
+            <div className="theme-surface flex items-center justify-between rounded-xl border px-4 py-2.5">
               <span className="text-xs font-semibold text-[var(--text-primary)]">
                 Viewing collection:{' '}
-                <span className="text-violet-400">
+                <span className="text-[var(--accent-primary)]">
                   {collections.find((c) => c.id === selectedCollectionId)?.name}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedCollectionId(null)}
-                className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 ← Back to Collections
               </button>
@@ -257,7 +262,7 @@ export function SavedPage() {
           )}
 
           {displayedPosts.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-zinc-500">
+            <div className="theme-surface rounded-2xl border p-10 text-center text-sm text-[var(--text-muted)]">
               No saved items in this view yet.
             </div>
           ) : (
@@ -273,8 +278,10 @@ export function SavedPage() {
                 return (
                   <div
                     key={item.id}
-                    className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden ${
-                      layout === 'list' ? 'flex flex-col sm:flex-row' : 'flex flex-col justify-between'
+                    className={`theme-surface rounded-2xl border overflow-hidden ${
+                      layout === 'list'
+                        ? 'flex flex-col sm:flex-row'
+                        : 'flex flex-col justify-between'
                     }`}
                   >
                     {item.mediaUrl && (
@@ -293,19 +300,25 @@ export function SavedPage() {
                     )}
                     <div className="flex-1 p-4 flex flex-col justify-between gap-3">
                       <div>
-                        <div className="flex items-center justify-between text-[11px] text-zinc-500">
-                          <span>{item.category} · {item.type.toUpperCase()}</span>
+                        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                          <span>
+                            {item.category} · {item.type.toUpperCase()}
+                          </span>
                           <span>{item.timestamp}</span>
                         </div>
                         <Link
                           to={item.type === 'video' ? `/watch/${item.id}` : `/profile/${creator?.username}`}
-                          className="mt-1 block font-display text-sm font-semibold text-[var(--text-primary)] hover:text-violet-300 line-clamp-2"
+                          className="mt-1 block font-display text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)] line-clamp-2"
                         >
                           {item.title || item.caption}
                         </Link>
                         {creator && (
-                          <p className="mt-1 text-xs text-zinc-400">
-                            {creator.displayName} · {formatCompactNumber(item.viewsCount)} views
+                          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                            {creator.displayName} ·{' '}
+                            <span className="font-mono-num">
+                              {formatCompactNumber(item.viewsCount)}
+                            </span>{' '}
+                            views
                           </p>
                         )}
                       </div>
@@ -315,7 +328,7 @@ export function SavedPage() {
                           <button
                             type="button"
                             onClick={() => togglePostInCollection(selectedCollectionId, item.id)}
-                            className="text-xs text-rose-400 hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
                           >
                             Remove from collection
                           </button>
@@ -323,14 +336,14 @@ export function SavedPage() {
                           <button
                             type="button"
                             onClick={() => toggleSavePost(item.id)}
-                            className="text-xs text-rose-400 hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-rose-500 hover:underline cursor-pointer"
                           >
                             Remove from saved
                           </button>
                         )}
                         <Link
                           to={item.type === 'video' ? `/watch/${item.id}` : '/'}
-                          className="text-xs font-medium text-violet-400 hover:underline"
+                          className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                         >
                           Open →
                         </Link>
@@ -345,7 +358,7 @@ export function SavedPage() {
           {tab === 'all' && !selectedCollectionId && savedShorts.length > 0 && (
             <div className="space-y-3 pt-2">
               <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-                Saved Shorts ({savedShorts.length})
+                Saved Reels ({savedShorts.length})
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                 {savedShorts.map((s) => (
@@ -353,7 +366,7 @@ export function SavedPage() {
                     key={s.id}
                     className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black group"
                   >
-                    <Link to={`/shorts?id=${s.id}`} className="block h-full w-full">
+                    <Link to={`/reels?id=${s.id}`} className="block h-full w-full">
                       <MediaImage
                         src={s.thumbnailUrl}
                         alt={s.title}
@@ -367,7 +380,7 @@ export function SavedPage() {
                     <button
                       type="button"
                       onClick={() => toggleSaveShort(s.id)}
-                      className="absolute top-2 right-2 rounded-lg bg-black/75 px-2 py-1 text-[10px] text-rose-300 hover:bg-black cursor-pointer"
+                      className="absolute top-2 right-2 rounded-lg bg-black/80 px-2 py-1 text-[10px] font-semibold text-rose-300 hover:bg-black cursor-pointer"
                     >
                       Remove
                     </button>
