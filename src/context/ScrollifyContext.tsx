@@ -26,6 +26,33 @@ import {
   SavedCollection,
   ShortItem,
 } from '../types/scrollify';
+import { type SoundEffectType, soundEngine } from '../utils/soundEngine';
+
+const SETTINGS_STORAGE_KEY = 'scrollify-settings-v2';
+
+function loadStoredSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return INITIAL_SETTINGS;
+    const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    return {
+      ...INITIAL_SETTINGS,
+      ...parsed,
+      account: { ...INITIAL_SETTINGS.account, ...parsed.account },
+      privacy: { ...INITIAL_SETTINGS.privacy, ...parsed.privacy },
+      security: { ...INITIAL_SETTINGS.security, ...parsed.security },
+      notifications: { ...INITIAL_SETTINGS.notifications, ...parsed.notifications },
+      appearance: { ...INITIAL_SETTINGS.appearance, ...parsed.appearance },
+      accessibility: { ...INITIAL_SETTINGS.accessibility, ...parsed.accessibility },
+      sound: { ...INITIAL_SETTINGS.sound, ...parsed.sound },
+      language: { ...INITIAL_SETTINGS.language, ...parsed.language },
+      contentPreferences: { ...INITIAL_SETTINGS.contentPreferences, ...parsed.contentPreferences },
+      blockedUserIds: parsed.blockedUserIds || INITIAL_SETTINGS.blockedUserIds,
+    };
+  } catch {
+    return INITIAL_SETTINGS;
+  }
+}
 
 interface ToastState {
   id: number;
@@ -38,6 +65,7 @@ interface ScrollifyContextValue {
   currentUserId: string;
   currentUser: Creator;
   switchUser: (creatorId: string) => void;
+  updateCurrentProfile: (updates: Partial<Pick<Creator, 'displayName' | 'bio' | 'website' | 'location'>>) => void;
   getCreator: (creatorId: string) => Creator | undefined;
 
   followingIds: string[];
@@ -45,7 +73,20 @@ interface ScrollifyContextValue {
   toggleFollow: (creatorId: string) => void;
 
   posts: FeedPost[];
-  addPost: (post: Omit<FeedPost, 'id' | 'createdAtMs' | 'timestamp' | 'viewsCount' | 'likesCount' | 'commentsCount' | 'sharesCount' | 'savesCount' | 'aiSafetyStatus'>) => FeedPost;
+  addPost: (
+    post: Omit<
+      FeedPost,
+      | 'id'
+      | 'createdAtMs'
+      | 'timestamp'
+      | 'viewsCount'
+      | 'likesCount'
+      | 'commentsCount'
+      | 'sharesCount'
+      | 'savesCount'
+      | 'aiSafetyStatus'
+    >
+  ) => FeedPost;
   deletePost: (postId: string) => void;
 
   shorts: ShortItem[];
@@ -73,8 +114,10 @@ interface ScrollifyContextValue {
   toggleJoinCommunity: (communityId: string) => void;
 
   conversations: Conversation[];
+  typingConversations: Record<string, boolean>;
   unreadMessagesCount: number;
   sendMessage: (conversationId: string, text: string, attachmentLabel?: string) => void;
+  toggleMessageReaction: (conversationId: string, messageId: string, emoji: string) => void;
   markConversationRead: (conversationId: string) => void;
   toggleMuteConversation: (conversationId: string) => void;
 
@@ -98,6 +141,7 @@ interface ScrollifyContextValue {
   clearSearchHistory: () => void;
 
   settings: AppSettings;
+  resolvedTheme: 'dark' | 'light';
   updateSettings: (updater: (prev: AppSettings) => AppSettings) => void;
   blockUser: (creatorId: string) => void;
   unblockUser: (creatorId: string) => void;
@@ -107,6 +151,8 @@ interface ScrollifyContextValue {
 
   activeCommentsPostId: string | null;
   setActiveCommentsPostId: (postId: string | null) => void;
+
+  playSound: (effect: SoundEffectType) => void;
 
   toast: ToastState | null;
   showToast: (message: string, tone?: ToastState['tone']) => void;
@@ -142,6 +188,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
     'comm-design',
   ]);
   const [conversations, setConversations] = useState<Conversation[]>(INITIAL_CONVERSATIONS);
+  const [typingConversations, setTypingConversations] = useState<Record<string, boolean>>({});
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const [drafts, setDrafts] = useState<DraftItem[]>(INITIAL_DRAFTS);
   const [moderationQueue, setModerationQueue] = useState<ModerationQueueItem[]>(
@@ -153,7 +200,12 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
     'Shibuya synth',
     'Orbital mechanics',
   ]);
-  const [settings, setSettings] = useState<AppSettings>(INITIAL_SETTINGS);
+  const [settings, setSettings] = useState<AppSettings>(loadStoredSettings);
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : true
+  );
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [activeCommentsPostId, setActiveCommentsPostId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -164,23 +216,54 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
+    const t = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Listen for OS theme changes when System mode is active
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const resolvedTheme: 'dark' | 'light' =
+    settings.appearance.theme === 'system'
+      ? systemPrefersDark
+        ? 'dark'
+        : 'light'
+      : settings.appearance.theme;
+
+  // Persist settings to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [settings]);
+
+  // Apply resolved theme, theme-color meta, and accessibility classes smoothly
   useEffect(() => {
     const root = document.documentElement;
-    if (settings.appearance.theme === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
+    root.classList.remove('light', 'dark');
+    root.classList.add(resolvedTheme);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', resolvedTheme === 'light' ? '#F4F5F8' : '#090A0D');
     }
+
     root.classList.toggle('reduced-motion', settings.accessibility.reducedMotion);
     root.classList.toggle('high-contrast', settings.accessibility.highContrast);
     root.style.fontSize = settings.accessibility.fontSize === 'large' ? '17px' : '16px';
-  }, [settings.appearance.theme, settings.accessibility]);
+  }, [resolvedTheme, settings.accessibility]);
+
+  const playSound = (effect: SoundEffectType) => {
+    soundEngine.play(effect, settings.sound);
+  };
 
   const currentUser = useMemo(
     () => creators.find((c) => c.id === currentUserId) || creators[0],
@@ -196,6 +279,13 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
     showToast(`Switched active preview account to @${target.username}`, 'info');
   };
 
+  const updateCurrentProfile: ScrollifyContextValue['updateCurrentProfile'] = (updates) => {
+    setCreators((prev) =>
+      prev.map((c) => (c.id === currentUserId ? { ...c, ...updates } : c))
+    );
+    showToast('Profile updated locally', 'success');
+  };
+
   const isFollowing = (creatorId: string) => followingIds.includes(creatorId);
 
   const toggleFollow = (creatorId: string) => {
@@ -207,6 +297,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         showToast(`Unfollowed @${target?.username ?? 'creator'}`);
         return prev.filter((id) => id !== creatorId);
       }
+      playSound('follow');
       showToast(`Following @${target?.username ?? 'creator'}`, 'success');
       return [...prev, creatorId];
     });
@@ -214,6 +305,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
 
   const toggleLikePost = (postId: string) => {
     const already = likedPostIds.includes(postId);
+    if (!already) playSound('like');
     setLikedPostIds((prev) =>
       already ? prev.filter((id) => id !== postId) : [...prev, postId]
     );
@@ -227,13 +319,16 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleLikeShort = (shortId: string) => {
+    const already = likedShortIds.includes(shortId);
+    if (!already) playSound('like');
     setLikedShortIds((prev) =>
-      prev.includes(shortId) ? prev.filter((id) => id !== shortId) : [...prev, shortId]
+      already ? prev.filter((id) => id !== shortId) : [...prev, shortId]
     );
   };
 
   const toggleSavePost = (postId: string) => {
     const already = savedPostIds.includes(postId);
+    if (!already) playSound('save');
     setSavedPostIds((prev) =>
       already ? prev.filter((id) => id !== postId) : [...prev, postId]
     );
@@ -249,10 +344,11 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
 
   const toggleSaveShort = (shortId: string) => {
     const already = savedShortIds.includes(shortId);
+    if (!already) playSound('save');
     setSavedShortIds((prev) =>
       already ? prev.filter((id) => id !== shortId) : [...prev, shortId]
     );
-    showToast(already ? 'Removed Short from Saved' : 'Saved Short', already ? 'default' : 'success');
+    showToast(already ? 'Removed Reel from Saved' : 'Saved Reel', already ? 'default' : 'success');
   };
 
   const createCollection = (name: string, description: string) => {
@@ -266,6 +362,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
       updatedAt: 'Just now',
     };
     setCollections((prev) => [newCol, ...prev]);
+    playSound('save');
     showToast(`Created collection "${trimmed}"`, 'success');
   };
 
@@ -281,6 +378,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         };
       })
     );
+    playSound('save');
     showToast('Updated collection', 'success');
   };
 
@@ -309,6 +407,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         p.id === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p
       )
     );
+    playSound('send');
     showToast('Comment posted (local prototype)', 'success');
   };
 
@@ -326,6 +425,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
       aiSafetyStatus: 'Verified Safe',
     };
     setPosts((prev) => [newPost, ...prev]);
+    playSound('publish');
     showToast('Published to local feed (simulated prototype)', 'success');
     return newPost;
   };
@@ -339,6 +439,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
     const comm = communities.find((c) => c.id === communityId);
     setJoinedCommunityIds((prev) => {
       const exists = prev.includes(communityId);
+      if (!exists) playSound('follow');
       showToast(
         exists
           ? `Left ${comm?.name ?? 'community'}`
@@ -362,6 +463,8 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
       .getMinutes()
       .toString()
       .padStart(2, '0')}`;
+    const msgId = `msg-${Date.now()}`;
+
     setConversations((prev) =>
       prev.map((conv) => {
         if (conv.id !== conversationId) return conv;
@@ -371,15 +474,102 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
           messages: [
             ...conv.messages,
             {
-              id: `msg-${Date.now()}`,
+              id: msgId,
               senderId: currentUserId,
               text: trimmed || 'Shared an attachment',
               timestamp: hhmm,
+              status: 'sending',
               attachment: attachmentLabel
                 ? { type: 'image', label: attachmentLabel }
                 : undefined,
             },
           ],
+        };
+      })
+    );
+
+    playSound('send');
+
+    // Animate sending -> delivered -> read + simulated typing feedback
+    setTimeout(() => {
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === conversationId
+            ? {
+                ...conv,
+                messages: conv.messages.map((m) =>
+                  m.id === msgId ? { ...m, status: 'delivered' } : m
+                ),
+              }
+            : conv
+        )
+      );
+    }, 350);
+
+    setTimeout(() => {
+      setTypingConversations((prev) => ({ ...prev, [conversationId]: true }));
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === conversationId
+            ? {
+                ...conv,
+                messages: conv.messages.map((m) =>
+                  m.id === msgId ? { ...m, status: 'read' } : m
+                ),
+              }
+            : conv
+        )
+      );
+    }, 900);
+
+    setTimeout(() => {
+      setTypingConversations((prev) => ({ ...prev, [conversationId]: false }));
+      setConversations((prev) =>
+        prev.map((conv) => {
+          if (conv.id !== conversationId) return conv;
+          const replySender =
+            conv.participantIds.find((id) => id !== currentUserId) || conv.participantIds[0];
+          const replyNow = new Date();
+          const replyTime = `${replyNow.getHours().toString().padStart(2, '0')}:${replyNow
+            .getMinutes()
+            .toString()
+            .padStart(2, '0')}`;
+          return {
+            ...conv,
+            lastActive: 'Just now',
+            messages: [
+              ...conv.messages,
+              {
+                id: `msg-reply-${Date.now()}`,
+                senderId: replySender,
+                text: 'Got it! Looks crisp on my end too — let’s sync shortly.',
+                timestamp: replyTime,
+                status: 'read',
+              },
+            ],
+          };
+        })
+      );
+      soundEngine.play('receive', settings.sound);
+    }, 2200);
+  };
+
+  const toggleMessageReaction = (conversationId: string, messageId: string, emoji: string) => {
+    playSound('like');
+    setConversations((prev) =>
+      prev.map((conv) => {
+        if (conv.id !== conversationId) return conv;
+        return {
+          ...conv,
+          messages: conv.messages.map((m) => {
+            if (m.id !== messageId) return m;
+            const current = m.reactions || [];
+            const exists = current.includes(emoji);
+            return {
+              ...m,
+              reactions: exists ? current.filter((e) => e !== emoji) : [...current, emoji],
+            };
+          }),
         };
       })
     );
@@ -408,6 +598,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
 
   const markAllNotificationsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    playSound('notification');
     showToast('All notifications marked as read');
   };
 
@@ -418,6 +609,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
       updatedAt: 'Saved just now',
     };
     setDrafts((prev) => [newDraft, ...prev]);
+    playSound('save');
     showToast('Draft saved locally', 'success');
   };
 
@@ -466,7 +658,9 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
   const addSearchHistory = (query: string) => {
     const q = query.trim();
     if (!q) return;
-    setRecentSearches((prev) => [q, ...prev.filter((item) => item.toLowerCase() !== q.toLowerCase())].slice(0, 8));
+    setRecentSearches((prev) =>
+      [q, ...prev.filter((item) => item.toLowerCase() !== q.toLowerCase())].slice(0, 8)
+    );
   };
 
   const removeSearchHistory = (query: string) => {
@@ -505,6 +699,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         currentUserId,
         currentUser,
         switchUser,
+        updateCurrentProfile,
         getCreator,
         followingIds,
         isFollowing,
@@ -532,8 +727,10 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         joinedCommunityIds,
         toggleJoinCommunity,
         conversations,
+        typingConversations,
         unreadMessagesCount,
         sendMessage,
+        toggleMessageReaction,
         markConversationRead,
         toggleMuteConversation,
         notifications,
@@ -552,6 +749,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         removeSearchHistory,
         clearSearchHistory,
         settings,
+        resolvedTheme,
         updateSettings,
         blockUser,
         unblockUser,
@@ -559,6 +757,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
         setCreateModalOpen,
         activeCommentsPostId,
         setActiveCommentsPostId,
+        playSound,
         toast,
         showToast,
       }}
