@@ -39,7 +39,7 @@ export function SimulatedPlayer({
   const [speed, setSpeed] = useState<number>(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const safeDuration = Math.min(Math.max(durationSeconds, 30), 7200);
+  const safeDuration = Math.min(Math.max(durationSeconds, 30), 7200); // Planned max: 2 hours (7200s)
 
   useEffect(() => {
     if (externalSeekSeconds != null) {
@@ -68,6 +68,7 @@ export function SimulatedPlayer({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black select-none">
+      {/* Visual Viewport */}
       <div
         onClick={() => setPlaying((p) => !p)}
         className="relative aspect-video w-full cursor-pointer overflow-hidden"
@@ -81,6 +82,7 @@ export function SimulatedPlayer({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/40" />
 
+        {/* Top Badges */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-[11px] font-medium text-white/90">
           <div className="flex items-center gap-2">
             <span className="rounded-md bg-black/65 px-2 py-1 backdrop-blur-sm ring-1 ring-white/15">
@@ -95,6 +97,7 @@ export function SimulatedPlayer({
           </span>
         </div>
 
+        {/* Center Play Overlay when paused */}
         {!playing && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full scrollify-gradient text-white shadow-lg transition-transform hover:scale-105">
@@ -103,6 +106,7 @@ export function SimulatedPlayer({
           </div>
         )}
 
+        {/* Language AI Captions Overlay */}
         {showCaptions && captionsText && (
           <div className="absolute bottom-16 left-4 right-4 flex justify-center pointer-events-none">
             <div className="max-w-2xl rounded-lg bg-black/80 px-3.5 py-1.5 text-center text-xs sm:text-sm text-white backdrop-blur-sm ring-1 ring-white/10">
@@ -112,7 +116,9 @@ export function SimulatedPlayer({
         )}
       </div>
 
+      {/* Controls Bar */}
       <div className="bg-zinc-950/95 px-3 sm:px-4 pb-3 pt-2 border-t border-white/10">
+        {/* Scrubbing Bar */}
         <div className="relative flex items-center py-1.5">
           <input
             type="range"

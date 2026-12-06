@@ -8,12 +8,13 @@ interface MediaImageProps {
 }
 
 export function MediaImage({ src, alt, className = '', fallbackLabel }: MediaImageProps) {
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-zinc-900 via-[#151520] to-zinc-950 text-zinc-400 text-xs font-medium px-4 text-center ${className}`}
+        className={`flex items-center justify-center bg-[var(--bg-elevated)] text-[var(--text-muted)] text-xs font-medium px-4 text-center ${className}`}
       >
         <span>{fallbackLabel || alt}</span>
       </div>
@@ -25,8 +26,11 @@ export function MediaImage({ src, alt, className = '', fallbackLabel }: MediaIma
       src={src}
       alt={alt}
       loading="lazy"
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={className}
+      className={`${className} transition-opacity duration-300 ${
+        loaded ? 'opacity-100' : 'opacity-70'
+      }`}
     />
   );
 }

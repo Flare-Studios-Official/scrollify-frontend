@@ -1,3 +1,5 @@
+import type { SoundConfig } from '../utils/soundEngine';
+
 export type Category =
   | 'Gaming'
   | 'Technology'
@@ -78,6 +80,7 @@ export interface ShortItem {
   title: string;
   caption: string;
   thumbnailUrl: string;
+  videoUrl?: string;
   durationSeconds: number;
   durationLabel: string;
   viewsCount: number;
@@ -122,6 +125,8 @@ export interface ChatMessage {
   senderId: string;
   text: string;
   timestamp: string;
+  status?: 'sending' | 'delivered' | 'read';
+  reactions?: string[];
   attachment?: {
     type: 'image' | 'video' | 'post';
     label: string;
@@ -188,6 +193,8 @@ export interface ModerationQueueItem {
   status: 'pending' | 'approved' | 'removed' | 'escalated';
 }
 
+export type ThemePreference = 'dark' | 'light' | 'system';
+
 export interface AppSettings {
   account: {
     email: string;
@@ -215,7 +222,7 @@ export interface AppSettings {
     emailDigest: boolean;
   };
   appearance: {
-    theme: 'dark' | 'light';
+    theme: ThemePreference;
     compactFeed: boolean;
     autoplayPreviews: boolean;
   };
@@ -225,6 +232,7 @@ export interface AppSettings {
     alwaysShowCaptions: boolean;
     fontSize: 'default' | 'large';
   };
+  sound: SoundConfig;
   language: {
     interfaceLang: string;
     autoTranslateCaptions: boolean;
