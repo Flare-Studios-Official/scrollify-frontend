@@ -25,6 +25,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/reels" element={<ShortsPage />} />
             <Route path="/shorts" element={<ShortsPage />} />
             <Route path="/videos" element={<VideosPage />} />
             <Route path="/watch/:videoId" element={<WatchPage />} />

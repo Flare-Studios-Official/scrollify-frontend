@@ -1,0 +1,19 @@
+{
+  "name": "Scrollify",
+  "short_name": "Scrollify",
+  "description": "Global creator, video, Reels, and social platform.",
+  "start_url": "/scrollify-frontend/",
+  "scope": "/scrollify-frontend/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090A0D",
+  "theme_color": "#090A0D",
+  "icons": [
+    {
+      "src": "/scrollify-frontend/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

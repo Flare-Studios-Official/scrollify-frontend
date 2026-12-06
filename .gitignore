@@ -25,3 +25,6 @@ dist-ssr
 *.sw?
 .env
 .env.*
+
+# Local design reference folder (not deployed)
+ui/
