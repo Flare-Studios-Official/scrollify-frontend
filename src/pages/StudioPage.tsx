@@ -59,14 +59,14 @@ export function StudioPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1260px] px-3 sm:px-6 py-5 space-y-6">
+    <div className="mx-auto max-w-[1160px] px-3 sm:px-6 py-5 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold flex items-center gap-2.5 text-[var(--text-primary)]">
-            <LayoutDashboard className="h-6 w-6 text-violet-400" />
+            <LayoutDashboard className="h-6 w-6 text-[var(--accent-primary)]" />
             Creator Studio
           </h1>
-          <p className="text-sm text-zinc-400 mt-0.5">
+          <p className="text-sm text-[var(--text-secondary)] mt-0.5">
             Channel analytics, content management, drafts, and audience insights for @{currentUser.username}.
           </p>
         </div>
@@ -74,7 +74,7 @@ export function StudioPage() {
         <button
           type="button"
           onClick={() => setCreateModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl scrollify-gradient px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
+          className="pressable inline-flex items-center gap-2 rounded-xl scrollify-gradient px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Create Content
@@ -97,10 +97,10 @@ export function StudioPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`pressable inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                 tab === item.id
                   ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -114,26 +114,23 @@ export function StudioPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
             {[
-              { label: 'Total Views (28d)', val: formatCompactNumber(totalViews), delta: '+18.4%', icon: Eye, color: 'text-sky-400' },
-              { label: 'Impressions', val: '1.45M', delta: '+14.2%', icon: TrendingUp, color: 'text-violet-400' },
-              { label: 'Watch Time', val: '32.9K hrs', delta: '+21.0%', icon: Clock, color: 'text-pink-400' },
-              { label: 'Engagement Rate', val: '8.7%', delta: '+1.3%', icon: Heart, color: 'text-emerald-400' },
-              { label: 'Followers', val: formatCompactNumber(currentUser.followersCount), delta: '+4.2K', icon: Users, color: 'text-amber-400' },
+              { label: 'Total Views (28d)', val: formatCompactNumber(totalViews), delta: '+18.4%', icon: Eye, color: 'text-[var(--accent-blue)]' },
+              { label: 'Impressions', val: '1.45M', delta: '+14.2%', icon: TrendingUp, color: 'text-[var(--accent-primary)]' },
+              { label: 'Watch Time', val: '32.9K hrs', delta: '+21.0%', icon: Clock, color: 'text-[var(--accent-pink)]' },
+              { label: 'Engagement Rate', val: '8.7%', delta: '+1.3%', icon: Heart, color: 'text-emerald-500' },
+              { label: 'Followers', val: formatCompactNumber(currentUser.followersCount), delta: '+4.2K', icon: Users, color: 'text-amber-500' },
             ].map((kpi) => {
               const KIcon = kpi.icon;
               return (
-                <div
-                  key={kpi.label}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
-                >
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div key={kpi.label} className="theme-surface rounded-2xl border p-4">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                     <span>{kpi.label}</span>
                     <KIcon className={`h-4 w-4 ${kpi.color}`} />
                   </div>
-                  <p className="mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
+                  <p className="font-mono-num mt-2 font-display text-2xl font-bold text-[var(--text-primary)]">
                     {kpi.val}
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-emerald-400">
+                  <p className="mt-1 text-[11px] font-semibold text-emerald-500">
                     {kpi.delta} vs prior period (sample)
                   </p>
                 </div>
@@ -141,13 +138,13 @@ export function StudioPage() {
             })}
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-5">
+          <div className="theme-surface rounded-2xl border p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                   7-Day Channel Performance
                 </h2>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Interactive sample telemetry across views, impressions, and watch hours.
                 </p>
               </div>
@@ -164,7 +161,9 @@ export function StudioPage() {
                     type="button"
                     onClick={() => setChartMetric(m.id)}
                     className={`rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                      chartMetric === m.id ? 'bg-violet-600 text-white' : 'text-zinc-400'
+                      chartMetric === m.id
+                        ? 'bg-[var(--accent-primary)] text-white'
+                        : 'text-[var(--text-secondary)]'
                     }`}
                   >
                     {m.label}
@@ -179,7 +178,7 @@ export function StudioPage() {
                 const pct = Math.max(12, Math.round((value / maxMetricVal) * 100));
                 return (
                   <div key={point.label} className="flex flex-col items-center gap-2 h-full justify-end group">
-                    <span className="text-[10px] font-mono text-zinc-400 opacity-80 group-hover:text-white">
+                    <span className="font-mono-num text-[10px] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
                       {formatCompactNumber(value)}
                     </span>
                     <div className="w-full max-w-[44px] flex-1 flex items-end">
@@ -188,14 +187,16 @@ export function StudioPage() {
                         style={{ height: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-xs font-medium text-zinc-400">{point.label}</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {point.label}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+          <div className="theme-surface rounded-2xl border overflow-hidden">
             <div className="border-b border-[var(--border-subtle)] px-5 py-3.5 flex items-center justify-between">
               <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 Recent Content Performance
@@ -203,14 +204,14 @@ export function StudioPage() {
               <button
                 type="button"
                 onClick={() => setTab('content')}
-                className="text-xs text-violet-400 hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
               >
                 Manage all →
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[var(--border-subtle)] text-zinc-400 bg-[var(--bg-elevated)]/40">
+                <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] bg-[var(--bg-elevated)]">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Content</th>
                     <th className="px-4 py-3 font-semibold">Type</th>
@@ -221,24 +222,24 @@ export function StudioPage() {
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {posts.slice(0, 5).map((p) => (
-                    <tr key={p.id} className="hover:bg-white/[0.02]">
+                    <tr key={p.id} className="hover:bg-[var(--bg-hover)]">
                       <td className="px-5 py-3 max-w-xs">
                         <Link
                           to={p.type === 'video' ? `/watch/${p.id}` : '/'}
-                          className="font-medium text-[var(--text-primary)] hover:text-violet-300 line-clamp-1"
+                          className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-primary)] line-clamp-1"
                         >
                           {p.title || p.caption}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 uppercase text-zinc-400">{p.type}</td>
-                      <td className="px-4 py-3 font-mono text-zinc-200">
+                      <td className="px-4 py-3 uppercase text-[var(--text-secondary)]">{p.type}</td>
+                      <td className="font-mono-num px-4 py-3 text-[var(--text-primary)]">
                         {formatCompactNumber(p.viewsCount)}
                       </td>
-                      <td className="px-4 py-3 font-mono text-zinc-200">
+                      <td className="font-mono-num px-4 py-3 text-[var(--text-primary)]">
                         {formatCompactNumber(p.likesCount)}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
                           <ShieldCheck className="h-3 w-3" />
                           {p.aiSafetyStatus}
                         </span>
@@ -254,7 +255,7 @@ export function StudioPage() {
 
       {tab === 'content' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
               Published Posts ({myPosts.length})
             </h2>
@@ -268,14 +269,14 @@ export function StudioPage() {
                     <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {p.title || p.caption}
                     </p>
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                       {p.type.toUpperCase()} · {formatCompactNumber(p.viewsCount)} views · {p.timestamp}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => deletePost(p.id)}
-                    className="rounded-lg border border-rose-500/30 px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer shrink-0"
+                    className="pressable rounded-lg border border-rose-500/35 px-2.5 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 cursor-pointer shrink-0"
                   >
                     Remove
                   </button>
@@ -284,16 +285,14 @@ export function StudioPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
-                <FileEdit className="h-4 w-4 text-violet-400" />
-                Drafts & Scheduled ({drafts.length})
-              </h2>
-            </div>
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
+            <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
+              <FileEdit className="h-4 w-4 text-[var(--accent-primary)]" />
+              Drafts & Scheduled ({drafts.length})
+            </h2>
             <div className="space-y-3">
               {drafts.length === 0 ? (
-                <p className="text-xs text-zinc-500">No drafts saved right now.</p>
+                <p className="text-xs text-[var(--text-muted)]">No drafts saved right now.</p>
               ) : (
                 drafts.map((d) => (
                   <div
@@ -301,26 +300,26 @@ export function StudioPage() {
                     className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
                   >
                     <div className="min-w-0">
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase text-zinc-300">
+                      <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
                         {d.status}
                       </span>
                       <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
                         {d.title}
                       </p>
-                      <p className="text-xs text-zinc-500">{d.updatedAt}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{d.updatedAt}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => publishDraft(d.id)}
-                        className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-black hover:bg-zinc-200 cursor-pointer"
+                        className="pressable rounded-lg bg-[var(--btn-solid-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--btn-solid-text)] cursor-pointer"
                       >
                         Publish
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteDraft(d.id)}
-                        className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-rose-400 cursor-pointer"
+                        className="pressable rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-rose-500 cursor-pointer"
                       >
                         Delete
                       </button>
@@ -335,7 +334,7 @@ export function StudioPage() {
 
       {tab === 'audience' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
               Top Global Regions
             </h2>
@@ -343,8 +342,8 @@ export function StudioPage() {
               {STUDIO_ANALYTICS.audienceRegions.map((reg) => (
                 <div key={reg.country} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-zinc-200">{reg.country}</span>
-                    <span className="font-mono text-zinc-400">{reg.share}%</span>
+                    <span className="text-[var(--text-primary)] font-medium">{reg.country}</span>
+                    <span className="font-mono-num text-[var(--text-muted)]">{reg.share}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
                     <div
@@ -357,7 +356,7 @@ export function StudioPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
               Audience Age Distribution
             </h2>
@@ -365,12 +364,12 @@ export function StudioPage() {
               {STUDIO_ANALYTICS.ageSplit.map((age) => (
                 <div key={age.range} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-zinc-200">{age.range} years</span>
-                    <span className="font-mono text-zinc-400">{age.pct}%</span>
+                    <span className="text-[var(--text-primary)] font-medium">{age.range} years</span>
+                    <span className="font-mono-num text-[var(--text-muted)]">{age.pct}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-sky-500"
+                      className="h-full rounded-full bg-[var(--accent-blue)]"
                       style={{ width: `${age.pct * 1.8}%` }}
                     />
                   </div>
@@ -382,7 +381,7 @@ export function StudioPage() {
       )}
 
       {tab === 'comments' && (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+        <div className="theme-surface rounded-2xl border p-5 space-y-4">
           <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
             Recent Community Comments
           </h2>
@@ -406,15 +405,15 @@ export function StudioPage() {
                       <span className="text-xs font-semibold text-[var(--text-primary)]">
                         {author.displayName}
                       </span>
-                      <span className="text-[11px] text-zinc-500">{c.timestamp}</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">{c.timestamp}</span>
                     </div>
                     {isReplied && (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
                         Replied
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-zinc-200">{c.text}</p>
+                  <p className="text-sm text-[var(--text-secondary)]">{c.text}</p>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -423,12 +422,12 @@ export function StudioPage() {
                         setReplyDrafts((prev) => ({ ...prev, [c.id]: e.target.value }))
                       }
                       placeholder="Write a creator reply..."
-                      className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+                      className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleReplySubmit(c.id)}
-                      className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 cursor-pointer"
+                      className="pressable rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
                       Reply
                     </button>

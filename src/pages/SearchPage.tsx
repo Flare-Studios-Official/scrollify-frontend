@@ -108,7 +108,7 @@ export function SearchPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1140px] px-3 sm:px-6 py-5 space-y-6">
+    <div className="mx-auto max-w-[1100px] px-3 sm:px-6 py-5 space-y-6">
       <div className="space-y-3">
         <form
           onSubmit={(e) => {
@@ -118,7 +118,7 @@ export function SearchPage() {
           className="flex flex-col sm:flex-row gap-2.5"
         >
           <div className="relative flex-1">
-            <SearchIcon className="absolute left-4 top-3.5 h-5 w-5 text-zinc-500" />
+            <SearchIcon className="absolute left-4 top-3.5 h-5 w-5 text-[var(--text-muted)]" />
             <input
               type="text"
               value={query}
@@ -128,13 +128,13 @@ export function SearchPage() {
                   ? 'Try natural language: "quiet workstation thermal comparison under load"'
                   : 'Search creators, videos, posts, hashtags, topics...'
               }
-              className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-12 pr-10 py-3 text-sm text-[var(--text-primary)] placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-12 pr-10 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => applySearch('')}
-                className="absolute right-3 top-3 rounded-lg p-1 text-zinc-400 hover:text-white cursor-pointer"
+                className="absolute right-3 top-3 rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="h-4 w-4" />
@@ -143,17 +143,17 @@ export function SearchPage() {
           </div>
           <button
             type="submit"
-            className="rounded-2xl bg-white px-6 py-3 text-xs font-bold text-black hover:bg-zinc-200 cursor-pointer shrink-0"
+            className="pressable rounded-2xl bg-[var(--btn-solid-bg)] px-6 py-3 text-xs font-bold text-[var(--btn-solid-text)] cursor-pointer shrink-0"
           >
             Search
           </button>
           <button
             type="button"
             onClick={() => setSemanticPreview((s) => !s)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-2xl border px-4 py-3 text-xs font-semibold cursor-pointer shrink-0 ${
+            className={`pressable inline-flex items-center justify-center gap-1.5 rounded-2xl border px-4 py-3 text-xs font-semibold cursor-pointer shrink-0 ${
               semanticPreview
-                ? 'border-violet-500 bg-violet-500/15 text-violet-300'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-zinc-300 hover:border-[var(--border-strong)]'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft-violet)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
             }`}
           >
             <Sparkles className="h-4 w-4" />
@@ -162,11 +162,11 @@ export function SearchPage() {
         </form>
 
         {semanticPreview && (
-          <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-xs text-violet-200 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-soft-violet)] px-4 py-2.5 text-xs text-[var(--text-primary)] flex flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>AI Semantic Search Preview:</strong> Natural-language intent & visual-scene matching will run in a future backend release. Current search filters the local dataset by keywords.
+              <strong>AI Semantic Search Preview:</strong> Natural-language intent matching will run in a future backend release. Current search filters the local dataset by keywords.
             </span>
-            <Link to="/ai" className="font-semibold underline text-violet-300">
+            <Link to="/ai" className="font-semibold underline text-[var(--accent-primary)]">
               See AI Architecture
             </Link>
           </div>
@@ -186,10 +186,10 @@ export function SearchPage() {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
+              className={`pressable shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer ${
                 filter === tab.id
-                  ? 'bg-white text-black'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-zinc-300 hover:border-[var(--border-strong)]'
+                  ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
               {tab.label}
@@ -200,42 +200,42 @@ export function SearchPage() {
 
       {!trimmed && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="theme-surface rounded-2xl border p-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-display text-sm font-bold flex items-center gap-2">
-                <Clock className="h-4 w-4 text-zinc-400" />
+              <h2 className="font-display text-sm font-bold flex items-center gap-2 text-[var(--text-primary)]">
+                <Clock className="h-4 w-4 text-[var(--text-muted)]" />
                 Recent Searches
               </h2>
               {recentSearches.length > 0 && (
                 <button
                   type="button"
                   onClick={clearSearchHistory}
-                  className="text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Clear all
                 </button>
               )}
             </div>
             {recentSearches.length === 0 ? (
-              <p className="text-xs text-zinc-500">No recent searches yet.</p>
+              <p className="text-xs text-[var(--text-muted)]">No recent searches yet.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {recentSearches.map((item) => (
                   <div
                     key={item}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-zinc-200"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--text-primary)]"
                   >
                     <button
                       type="button"
                       onClick={() => applySearch(item)}
-                      className="hover:text-white cursor-pointer"
+                      className="hover:underline cursor-pointer"
                     >
                       {item}
                     </button>
                     <button
                       type="button"
                       onClick={() => removeSearchHistory(item)}
-                      className="text-zinc-500 hover:text-white cursor-pointer"
+                      className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                       aria-label={`Remove ${item}`}
                     >
                       ×
@@ -246,9 +246,9 @@ export function SearchPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <h2 className="font-display text-sm font-bold flex items-center gap-2 mb-3">
-              <TrendingUp className="h-4 w-4 text-pink-400" />
+          <div className="theme-surface rounded-2xl border p-4">
+            <h2 className="font-display text-sm font-bold flex items-center gap-2 mb-3 text-[var(--text-primary)]">
+              <TrendingUp className="h-4 w-4 text-[var(--accent-pink)]" />
               Suggested & Trending Queries
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -257,7 +257,7 @@ export function SearchPage() {
                   key={q}
                   type="button"
                   onClick={() => applySearch(q)}
-                  className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-zinc-300 hover:border-violet-500/50 hover:text-white cursor-pointer"
+                  className="pressable rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   {q}
                 </button>
@@ -270,8 +270,8 @@ export function SearchPage() {
       <div className="space-y-6">
         {(filter === 'all' || filter === 'creators') && matchedCreators.length > 0 && (
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold flex items-center gap-2">
-              <Users className="h-4 w-4 text-sky-400" />
+            <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
+              <Users className="h-4 w-4 text-[var(--accent-blue)]" />
               Creators
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -280,7 +280,7 @@ export function SearchPage() {
                 return (
                   <div
                     key={c.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+                    className="theme-surface flex items-center justify-between gap-3 rounded-2xl border p-3.5"
                   >
                     <Link to={`/profile/${c.username}`} className="flex items-center gap-3 min-w-0">
                       <MediaImage
@@ -293,10 +293,16 @@ export function SearchPage() {
                           <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                             {c.displayName}
                           </p>
-                          {c.verified && <CheckCircle2 className="h-3.5 w-3.5 text-sky-400 shrink-0" />}
+                          {c.verified && (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-blue)] shrink-0" />
+                          )}
                         </div>
-                        <p className="truncate text-xs text-zinc-500">
-                          @{c.username} · {formatCompactNumber(c.followersCount)} followers
+                        <p className="truncate text-xs text-[var(--text-muted)]">
+                          @{c.username} ·{' '}
+                          <span className="font-mono-num">
+                            {formatCompactNumber(c.followersCount)}
+                          </span>{' '}
+                          followers
                         </p>
                       </div>
                     </Link>
@@ -304,10 +310,10 @@ export function SearchPage() {
                       <button
                         type="button"
                         onClick={() => toggleFollow(c.id)}
-                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                        className={`pressable shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                           following
-                            ? 'border border-[var(--border-strong)] text-zinc-300'
-                            : 'bg-white text-black'
+                            ? 'border border-[var(--border-strong)] text-[var(--text-secondary)]'
+                            : 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
                         }`}
                       >
                         {following ? 'Following' : 'Follow'}
@@ -322,7 +328,7 @@ export function SearchPage() {
 
         {(filter === 'all' || filter === 'videos') && matchedVideos.length > 0 && (
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold">Videos</h2>
+            <h2 className="font-display text-base font-bold text-[var(--text-primary)]">Videos</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {matchedVideos.map((v) => (
                 <PostCard key={v.id} post={v} compact />
@@ -333,7 +339,9 @@ export function SearchPage() {
 
         {(filter === 'all' || filter === 'posts') && matchedPosts.length > 0 && (
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold">Posts & Visuals</h2>
+            <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
+              Posts & Visuals
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {matchedPosts.map((p) => (
                 <PostCard key={p.id} post={p} compact />
@@ -344,8 +352,8 @@ export function SearchPage() {
 
         {(filter === 'all' || filter === 'topics') && (
           <section className="space-y-3">
-            <h2 className="font-display text-base font-bold flex items-center gap-2">
-              <Hash className="h-4 w-4 text-violet-400" />
+            <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
+              <Hash className="h-4 w-4 text-[var(--accent-primary)]" />
               Topics & Communities
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -354,15 +362,17 @@ export function SearchPage() {
                   key={t.tag}
                   type="button"
                   onClick={() => applySearch(t.tag)}
-                  className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[var(--border-strong)] cursor-pointer"
+                  className="theme-surface pressable flex items-center justify-between rounded-xl border p-3.5 text-left hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[var(--text-primary)]">{t.tag}</p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-[var(--text-muted)]">
                       {t.category} · {t.posts}
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-emerald-400">{t.growth}</span>
+                  <span className="font-mono-num text-xs font-semibold text-emerald-500">
+                    {t.growth}
+                  </span>
                 </button>
               ))}
               {communities
@@ -372,17 +382,19 @@ export function SearchPage() {
                   <Link
                     key={comm.id}
                     to={`/communities/${comm.id}`}
-                    className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 hover:border-[var(--border-strong)]"
+                    className="theme-surface pressable flex items-center justify-between rounded-xl border p-3.5 hover:border-[var(--border-strong)]"
                   >
                     <div>
                       <p className="text-sm font-semibold text-[var(--text-primary)]">
                         {comm.name}
                       </p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-[var(--text-muted)]">
                         Community · {formatCompactNumber(comm.membersCount)} members
                       </p>
                     </div>
-                    <span className="text-xs text-violet-400">Open →</span>
+                    <span className="text-xs font-semibold text-[var(--accent-primary)]">
+                      Open →
+                    </span>
                   </Link>
                 ))}
             </div>
@@ -393,11 +405,11 @@ export function SearchPage() {
           matchedVideos.length === 0 &&
           matchedPosts.length === 0 &&
           matchedTopics.length === 0 && (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
-              <p className="text-sm font-semibold text-zinc-300">
+            <div className="theme-surface rounded-2xl border p-12 text-center">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 No results found for "{query}"
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Try searching for Maya, Blender, Tokyo, Space, or clear filters.
               </p>
             </div>
