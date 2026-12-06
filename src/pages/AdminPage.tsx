@@ -20,12 +20,8 @@ import { MediaImage } from '../components/MediaImage';
 type AdminTab = 'overview' | 'moderation' | 'users' | 'infrastructure';
 
 export function AdminPage() {
-  const {
-    creators,
-    moderationQueue,
-    updateModerationStatus,
-    toggleCreatorStatus,
-  } = useScrollify();
+  const { creators, moderationQueue, updateModerationStatus, toggleCreatorStatus } =
+    useScrollify();
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [userSearch, setUserSearch] = useState('');
@@ -33,25 +29,25 @@ export function AdminPage() {
   const pendingCount = moderationQueue.filter((m) => m.status === 'pending').length;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-3 sm:px-6 py-5 space-y-6">
+    <div className="mx-auto max-w-[1160px] px-3 sm:px-6 py-5 space-y-6">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold flex items-center gap-2.5 text-[var(--text-primary)]">
-              <ShieldAlert className="h-6 w-6 text-amber-400" />
+              <ShieldAlert className="h-6 w-6 text-amber-500" />
               Scrollify Admin Console
             </h1>
-            <p className="text-sm text-zinc-400 mt-0.5">
+            <p className="text-sm text-[var(--text-secondary)] mt-0.5">
               Platform-wide telemetry, moderation queue, creator directory, and simulated Safety AI oversight.
             </p>
           </div>
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          <span className="font-mono-num rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-500">
             ● Platform Health: {ADMIN_METRICS.platformUptime} Uptime
           </span>
         </div>
 
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
-          <strong>Simulated Admin Prototype:</strong> All counts, storage usage, AI telemetry, and moderation actions are mock frontend state. Real RBAC and administrative permissions will live in the future backend.
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-200">
+          <strong>Simulated Admin Prototype (Demo Role):</strong> All counts, storage usage, AI telemetry, and moderation actions are mock frontend state. Real RBAC and administrative permissions will live in the future backend.
         </div>
       </div>
 
@@ -66,10 +62,10 @@ export function AdminPage() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
+            className={`pressable shrink-0 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
               tab === t.id
                 ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]'
-                : 'text-zinc-400 hover:text-zinc-200'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {t.label}
@@ -90,15 +86,12 @@ export function AdminPage() {
             ].map((stat) => {
               const Icon = stat.icon;
               return (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
-                >
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <div key={stat.label} className="theme-surface rounded-2xl border p-4">
+                  <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                     <span>{stat.label}</span>
-                    <Icon className="h-3.5 w-3.5 text-zinc-500" />
+                    <Icon className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   </div>
-                  <p className="mt-2 font-display text-xl font-bold text-[var(--text-primary)]">
+                  <p className="font-mono-num mt-2 font-display text-xl font-bold text-[var(--text-primary)]">
                     {stat.val}
                   </p>
                 </div>
@@ -107,7 +100,7 @@ export function AdminPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+            <div className="theme-surface rounded-2xl border p-5 space-y-3">
               <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                 Recent Platform Activity
               </h2>
@@ -122,27 +115,27 @@ export function AdminPage() {
                     key={i}
                     className="flex items-start justify-between gap-3 rounded-xl bg-[var(--bg-elevated)] px-3.5 py-2.5"
                   >
-                    <span className="text-zinc-200">{act.text}</span>
-                    <span className="text-zinc-500 shrink-0 font-mono">{act.time}</span>
+                    <span className="text-[var(--text-primary)]">{act.text}</span>
+                    <span className="font-mono-num text-[var(--text-muted)] shrink-0">{act.time}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+            <div className="theme-surface rounded-2xl border p-5 space-y-4">
               <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
                 Platform Health & Latency
               </h2>
               <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-400">Median Video Start Time (1080p target)</span>
-                  <span className="font-mono font-semibold text-emerald-400">
+                  <span className="text-[var(--text-secondary)]">Median Video Start Time (1080p target)</span>
+                  <span className="font-mono-num font-semibold text-emerald-500">
                     {ADMIN_METRICS.avgVideoStartMs} ms
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-400">Storage Utilization</span>
-                  <span className="font-mono font-semibold text-sky-400">
+                  <span className="text-[var(--text-secondary)]">Storage Utilization</span>
+                  <span className="font-mono-num font-semibold text-[var(--accent-blue)]">
                     {ADMIN_METRICS.storageUsedPB} PB / {ADMIN_METRICS.storageCapacityPB} PB
                   </span>
                 </div>
@@ -155,8 +148,8 @@ export function AdminPage() {
                   />
                 </div>
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-zinc-400">Planned AI Daily Inference Load</span>
-                  <span className="font-mono font-semibold text-violet-400">
+                  <span className="text-[var(--text-secondary)]">Planned AI Daily Inference Load</span>
+                  <span className="font-mono-num font-semibold text-[var(--accent-primary)]">
                     {ADMIN_METRICS.aiRequests24h}
                   </span>
                 </div>
@@ -173,44 +166,46 @@ export function AdminPage() {
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="theme-surface rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                         item.severity === 'high'
-                          ? 'bg-rose-500/20 text-rose-300'
+                          ? 'bg-rose-500/20 text-rose-500'
                           : item.severity === 'medium'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-zinc-700 text-zinc-200'
+                          ? 'bg-amber-500/20 text-amber-500'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {item.severity} severity
                     </span>
-                    <span className="text-xs text-zinc-400 uppercase">{item.targetType}</span>
-                    <span className="text-xs text-zinc-500">· {item.reportedAt}</span>
-                    <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium text-violet-300">
+                    <span className="text-xs text-[var(--text-muted)] uppercase">
+                      {item.targetType}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">· {item.reportedAt}</span>
+                    <span className="rounded-full bg-[var(--accent-soft-violet)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
                       Safety AI: {item.aiConfidence}% confidence
                     </span>
                   </div>
                   <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-zinc-300">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Reason: {item.reason} {creator ? `· Creator: @${creator.username}` : ''}
                   </p>
-                  <p className="text-xs text-zinc-400">{item.aiNote}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{item.aiNote}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <span className="rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold capitalize text-zinc-300">
+                  <span className="rounded-lg bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold capitalize text-[var(--text-primary)]">
                     Status: {item.status}
                   </span>
                   <button
                     type="button"
                     onClick={() => updateModerationStatus(item.id, 'approved')}
-                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-600/20 border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/30 cursor-pointer"
+                    className="pressable inline-flex items-center gap-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
                   >
                     <CheckCircle className="h-3.5 w-3.5" />
                     Approve
@@ -218,7 +213,7 @@ export function AdminPage() {
                   <button
                     type="button"
                     onClick={() => updateModerationStatus(item.id, 'removed')}
-                    className="inline-flex items-center gap-1 rounded-xl bg-rose-600/20 border border-rose-500/30 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-600/30 cursor-pointer"
+                    className="pressable inline-flex items-center gap-1 rounded-xl bg-rose-500/15 border border-rose-500/35 px-3 py-1.5 text-xs font-semibold text-rose-500 hover:bg-rose-500/25 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remove
@@ -231,7 +226,7 @@ export function AdminPage() {
       )}
 
       {tab === 'users' && (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+        <div className="theme-surface rounded-2xl border overflow-hidden">
           <div className="border-b border-[var(--border-subtle)] p-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
               Creator & User Directory
@@ -241,12 +236,12 @@ export function AdminPage() {
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
               placeholder="Filter creators..."
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[var(--border-subtle)] text-zinc-400 bg-[var(--bg-elevated)]/40">
+              <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] bg-[var(--bg-elevated)]">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Account</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
@@ -264,7 +259,7 @@ export function AdminPage() {
                       c.username.toLowerCase().includes(userSearch.toLowerCase())
                   )
                   .map((c) => (
-                    <tr key={c.id} className="hover:bg-white/[0.02]">
+                    <tr key={c.id} className="hover:bg-[var(--bg-hover)]">
                       <td className="px-5 py-3 flex items-center gap-2.5">
                         <MediaImage
                           src={c.avatar}
@@ -275,19 +270,21 @@ export function AdminPage() {
                           <p className="font-semibold text-[var(--text-primary)]">
                             {c.displayName}
                           </p>
-                          <p className="text-[11px] text-zinc-500">@{c.username}</p>
+                          <p className="text-[11px] text-[var(--text-muted)]">@{c.username}</p>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-zinc-300">{c.primaryCategory}</td>
-                      <td className="px-4 py-3 font-mono text-zinc-200">
+                      <td className="px-4 py-3 text-[var(--text-secondary)]">
+                        {c.primaryCategory}
+                      </td>
+                      <td className="font-mono-num px-4 py-3 text-[var(--text-primary)]">
                         {formatCompactNumber(c.followersCount)}
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                             c.status === 'active'
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'bg-rose-500/15 text-rose-300'
+                              ? 'bg-emerald-500/15 text-emerald-500'
+                              : 'bg-rose-500/15 text-rose-500'
                           }`}
                         >
                           {c.status}
@@ -297,7 +294,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => toggleCreatorStatus(c.id)}
-                          className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-zinc-300 hover:bg-white/5 cursor-pointer"
+                          className="pressable rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
                         >
                           {c.status === 'active' ? 'Restrict' : 'Restore'}
                         </button>
@@ -312,30 +309,30 @@ export function AdminPage() {
 
       {tab === 'infrastructure' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <h2 className="font-display text-base font-bold flex items-center gap-2">
-              <Database className="h-4 w-4 text-sky-400" />
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
+            <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
+              <Database className="h-4 w-4 text-[var(--accent-blue)]" />
               Storage Overview (Mock)
             </h2>
-            <div className="space-y-2 text-xs text-zinc-300">
+            <div className="space-y-2 text-xs text-[var(--text-secondary)]">
               <div className="flex justify-between">
                 <span>Long-form 1080p Video Assets</span>
-                <span className="font-mono">0.98 PB</span>
+                <span className="font-mono-num font-semibold text-[var(--text-primary)]">0.98 PB</span>
               </div>
               <div className="flex justify-between">
-                <span>Vertical Shorts (≤3m)</span>
-                <span className="font-mono">0.31 PB</span>
+                <span>Vertical Reels (≤3m)</span>
+                <span className="font-mono-num font-semibold text-[var(--text-primary)]">0.31 PB</span>
               </div>
               <div className="flex justify-between">
                 <span>Images, Thumbnails & Transcripts</span>
-                <span className="font-mono">0.13 PB</span>
+                <span className="font-mono-num font-semibold text-[var(--text-primary)]">0.13 PB</span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <h2 className="font-display text-base font-bold flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-violet-400" />
+          <div className="theme-surface rounded-2xl border p-5 space-y-4">
+            <h2 className="font-display text-base font-bold flex items-center gap-2 text-[var(--text-primary)]">
+              <Cpu className="h-4 w-4 text-[var(--accent-primary)]" />
               6 Planned AI Systems Overview
             </h2>
             <div className="space-y-2.5">
@@ -346,9 +343,11 @@ export function AdminPage() {
                 >
                   <div>
                     <p className="font-semibold text-[var(--text-primary)]">{sys.name}</p>
-                    <p className="text-[11px] text-zinc-500">{sys.status}</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">{sys.status}</p>
                   </div>
-                  <span className="font-mono text-sky-400">{sys.share}</span>
+                  <span className="font-mono-num font-semibold text-[var(--accent-blue)]">
+                    {sys.share}
+                  </span>
                 </div>
               ))}
             </div>
