@@ -119,19 +119,27 @@ export function CreatePostModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-xs">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl">
+    <div
+      onClick={() => setCreateModalOpen(false)}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6 backdrop-blur-xs"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="animate-modal-in flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl liquid-glass-strong"
+      >
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div className="flex items-center gap-4">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
               Create on Scrollify
             </h2>
-            <div className="flex rounded-lg bg-[var(--bg-elevated)] p-0.5 border border-[var(--border-subtle)]">
+            <div className="flex rounded-xl bg-[var(--bg-elevated)] p-0.5 border border-[var(--border-subtle)]">
               <button
                 type="button"
                 onClick={() => setTab('compose')}
-                className={`rounded-md px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                  tab === 'compose' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                className={`rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                  tab === 'compose'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Composer
@@ -139,8 +147,10 @@ export function CreatePostModal() {
               <button
                 type="button"
                 onClick={() => setTab('drafts')}
-                className={`rounded-md px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                  tab === 'drafts' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                className={`rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                  tab === 'drafts'
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Drafts ({drafts.length})
@@ -151,15 +161,15 @@ export function CreatePostModal() {
           <button
             type="button"
             onClick={() => setCreateModalOpen(false)}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-[var(--bg-elevated)] hover:text-white cursor-pointer"
+            className="pressable rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
             aria-label="Close composer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-violet-500/10 px-5 py-2 text-xs text-violet-200">
-          <Info className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--accent-soft-violet)] px-5 py-2 text-xs text-[var(--text-primary)]">
+          <Info className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
           <span>
             <strong>Simulated Frontend Upload:</strong> Publishing adds posts to your local browser session only. No real video transcoding or cloud upload occurs yet.
           </span>
@@ -169,7 +179,7 @@ export function CreatePostModal() {
           {tab === 'drafts' ? (
             <div className="space-y-3">
               {drafts.length === 0 ? (
-                <div className="py-12 text-center text-sm text-zinc-500">
+                <div className="py-12 text-center text-sm text-[var(--text-muted)]">
                   No local drafts saved yet.
                 </div>
               ) : (
@@ -186,21 +196,21 @@ export function CreatePostModal() {
                           className="h-14 w-24 rounded-lg object-cover shrink-0"
                         />
                       ) : (
-                        <div className="flex h-14 w-24 items-center justify-center rounded-lg bg-zinc-900 text-zinc-500 shrink-0">
+                        <div className="flex h-14 w-24 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] shrink-0">
                           <Type className="h-5 w-5" />
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] uppercase text-zinc-300">
+                          <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
                             {d.type}
                           </span>
-                          <span className="text-[11px] text-zinc-500">{d.updatedAt}</span>
+                          <span className="text-[11px] text-[var(--text-muted)]">{d.updatedAt}</span>
                         </div>
                         <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
                           {d.title}
                         </p>
-                        <p className="truncate text-xs text-zinc-400">{d.caption}</p>
+                        <p className="truncate text-xs text-[var(--text-secondary)]">{d.caption}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -210,14 +220,14 @@ export function CreatePostModal() {
                           publishDraft(d.id);
                           setCreateModalOpen(false);
                         }}
-                        className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-zinc-200 cursor-pointer"
+                        className="pressable rounded-lg bg-[var(--btn-solid-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--btn-solid-text)] cursor-pointer"
                       >
                         Publish (Simulated)
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteDraft(d.id)}
-                        className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                        className="pressable rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-rose-500 hover:bg-rose-500/10 cursor-pointer"
                       >
                         Delete
                       </button>
@@ -229,16 +239,16 @@ export function CreatePostModal() {
           ) : showPreview ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Live Card Preview</span>
+                <span className="text-xs font-semibold text-[var(--text-muted)]">Live Card Preview</span>
                 <button
                   type="button"
                   onClick={() => setShowPreview(false)}
-                  className="text-xs font-medium text-violet-400 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
                 >
                   Back to editor
                 </button>
               </div>
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
                 <div className="flex items-center gap-2.5">
                   <MediaImage
                     src={currentUser.avatar}
@@ -249,7 +259,7 @@ export function CreatePostModal() {
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
                       {currentUser.displayName}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-[var(--text-muted)]">
                       @{currentUser.username} · {visibility} · {category}
                     </p>
                   </div>
@@ -259,12 +269,12 @@ export function CreatePostModal() {
                     {title}
                   </h4>
                 )}
-                <p className="mt-2 text-sm text-zinc-300">
+                <p className="mt-2 text-sm text-[var(--text-secondary)]">
                   {caption || 'Your post caption preview will appear here...'}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {hashtags.map((h) => (
-                    <span key={h} className="text-xs text-sky-400">
+                    <span key={h} className="text-xs text-[var(--accent-blue)]">
                       {h}
                     </span>
                   ))}
@@ -295,16 +305,16 @@ export function CreatePostModal() {
                       key={item.id}
                       type="button"
                       onClick={() => setPostType(item.id)}
-                      className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer ${
+                      className={`pressable flex items-center gap-3 rounded-xl border p-3 text-left cursor-pointer ${
                         active
-                          ? 'border-violet-500/70 bg-violet-500/10 text-white'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-zinc-400 hover:text-zinc-200'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft-violet)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-violet-400' : ''}`} />
+                      <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-[var(--accent-primary)]' : ''}`} />
                       <div>
                         <p className="text-xs font-semibold">{item.label}</p>
-                        <p className="text-[11px] text-zinc-500">{item.sub}</p>
+                        <p className="text-[11px] text-[var(--text-muted)]">{item.sub}</p>
                       </div>
                     </button>
                   );
@@ -313,7 +323,7 @@ export function CreatePostModal() {
 
               {postType === 'video' && (
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                     Video Title
                   </label>
                   <input
@@ -321,13 +331,13 @@ export function CreatePostModal() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Give your video a clear, engaging title..."
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                   Caption
                 </label>
                 <textarea
@@ -335,17 +345,17 @@ export function CreatePostModal() {
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Share context, behind-the-scenes notes, or start a discussion..."
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none resize-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none resize-none"
                 />
               </div>
 
               {postType !== 'text' && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-zinc-400">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)]">
                       {postType === 'video' ? 'Thumbnail & Simulated Media Asset' : 'Image Asset'}
                     </label>
-                    <label className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-zinc-300 hover:border-violet-500/50 cursor-pointer">
+                    <label className="pressable inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer">
                       <Upload className="h-3.5 w-3.5" />
                       <span>{selectedFileName ? selectedFileName : 'Pick Local File (Mock)'}</span>
                       <input
@@ -364,7 +374,7 @@ export function CreatePostModal() {
                         onClick={() => setThumbnailUrl(thumb.url)}
                         className={`relative overflow-hidden rounded-xl border text-left cursor-pointer ${
                           thumbnailUrl === thumb.url
-                            ? 'border-violet-500 ring-2 ring-violet-500/30'
+                            ? 'border-[var(--accent-primary)] ring-2 ring-violet-500/30'
                             : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100'
                         }`}
                       >
@@ -373,7 +383,7 @@ export function CreatePostModal() {
                           alt={thumb.label}
                           className="aspect-video w-full object-cover"
                         />
-                        <span className="block bg-black/75 px-2 py-1 text-[10px] font-medium text-zinc-200">
+                        <span className="block bg-black/75 px-2 py-1 text-[10px] font-medium text-white">
                           {thumb.label}
                         </span>
                       </button>
@@ -384,12 +394,12 @@ export function CreatePostModal() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                     Hashtags
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
-                      <Hash className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+                      <Hash className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-muted)]" />
                       <input
                         type="text"
                         value={hashtagInput}
@@ -401,13 +411,13 @@ export function CreatePostModal() {
                           }
                         }}
                         placeholder="Add tag & press Enter"
-                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-8 pr-3 py-2 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] pl-8 pr-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleAddHashtag}
-                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-zinc-200 hover:bg-white/5 cursor-pointer"
+                      className="pressable rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
                     >
                       Add
                     </button>
@@ -416,13 +426,13 @@ export function CreatePostModal() {
                     {hashtags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs text-sky-300"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft-blue)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-blue)]"
                       >
                         {tag}
                         <button
                           type="button"
                           onClick={() => setHashtags((prev) => prev.filter((t) => t !== tag))}
-                          className="hover:text-white cursor-pointer"
+                          className="hover:opacity-75 cursor-pointer"
                         >
                           ×
                         </button>
@@ -433,13 +443,13 @@ export function CreatePostModal() {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                       Category
                     </label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as Category)}
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-violet-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     >
                       {CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -450,7 +460,7 @@ export function CreatePostModal() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                       Visibility
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -465,10 +475,10 @@ export function CreatePostModal() {
                             key={v.id}
                             type="button"
                             onClick={() => setVisibility(v.id)}
-                            className={`inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-[11px] font-medium cursor-pointer ${
+                            className={`pressable inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-[11px] font-semibold cursor-pointer ${
                               visibility === v.id
-                                ? 'border-violet-500 bg-violet-500/15 text-white'
-                                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-zinc-400'
+                                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft-violet)] text-[var(--text-primary)]'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                             }`}
                           >
                             <VIcon className="h-3 w-3" />
@@ -490,7 +500,7 @@ export function CreatePostModal() {
               <button
                 type="button"
                 onClick={() => setShowPreview((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5 cursor-pointer"
+                className="pressable inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
               >
                 <Eye className="h-3.5 w-3.5" />
                 {showPreview ? 'Edit' : 'Preview'}
@@ -498,7 +508,7 @@ export function CreatePostModal() {
               <button
                 type="button"
                 onClick={handleSaveDraft}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5 cursor-pointer"
+                className="pressable inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
               >
                 <Save className="h-3.5 w-3.5" />
                 Save Draft
@@ -509,7 +519,7 @@ export function CreatePostModal() {
               type="button"
               onClick={handlePublish}
               disabled={!caption.trim() && !title.trim()}
-              className="inline-flex items-center gap-2 rounded-xl scrollify-gradient px-5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-40 cursor-pointer"
+              className="pressable inline-flex items-center gap-2 rounded-xl scrollify-gradient px-5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-40 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Simulate Publish
