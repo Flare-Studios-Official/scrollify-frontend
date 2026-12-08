@@ -319,8 +319,8 @@ export function HomePage() {
           )}
         </div>
 
-        {/* DESKTOP DISCOVERY RIGHT RAIL */}
-        <aside className="hidden lg:block space-y-4 sticky top-6">
+        {/* DESKTOP & IPAD LANDSCAPE DISCOVERY RIGHT RAIL (Scrolls naturally with page) */}
+        <aside className="hidden lg:block space-y-4 self-start">
           <form onSubmit={handleQuickSearch} className="relative">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-[var(--text-muted)]" />
             <input

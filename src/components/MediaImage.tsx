@@ -29,7 +29,7 @@ export function MediaImage({ src, alt, className = '', fallbackLabel }: MediaIma
       onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
       className={`${className} transition-opacity duration-300 ${
-        loaded ? 'opacity-100' : 'opacity-70'
+        loaded ? 'opacity-100' : 'opacity-65 skeleton-shimmer'
       }`}
     />
   );

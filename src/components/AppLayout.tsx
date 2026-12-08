@@ -286,7 +286,7 @@ export function AppLayout() {
                 end={item.end}
                 title={item.label}
                 aria-label={item.label}
-                className={`pressable relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 ${
+                className={`pressable-pill relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 ${
                   active
                     ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-strong)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -363,7 +363,7 @@ export function AppLayout() {
                 to={item.to}
                 end={item.end}
                 aria-label={item.label}
-                className={`pressable relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition-all duration-150 ${
+                className={`pressable-pill relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition-all duration-150 ${
                   active
                     ? 'text-[var(--text-primary)] bg-[var(--accent-soft-violet)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'

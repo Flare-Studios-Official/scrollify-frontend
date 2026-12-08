@@ -127,6 +127,11 @@ export interface ChatMessage {
   timestamp: string;
   status?: 'sending' | 'delivered' | 'read';
   reactions?: string[];
+  replyTo?: {
+    id: string;
+    senderName: string;
+    text: string;
+  };
   attachment?: {
     type: 'image' | 'video' | 'post';
     label: string;
