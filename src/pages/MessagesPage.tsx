@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   Check,
   CheckCheck,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   CornerDownRight,
   Heart,
@@ -15,6 +16,7 @@ import {
   Lock,
   MessageCircle,
   Paperclip,
+  Reply,
   Search,
   Send,
   Smile,
@@ -23,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useScrollify } from '../context/ScrollifyContext';
-import { NotificationType } from '../types/scrollify';
+import { ChatMessage, NotificationType } from '../types/scrollify';
 import { MediaImage } from '../components/MediaImage';
 
 const QUICK_EMOJIS = ['🔥', '🙌', '💜', '✨', '🎬', '🎧', '🚀', '👏'];
@@ -70,6 +72,19 @@ export function MessagesPage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifTab, setNotifTab] = useState<'all' | NotificationType>('all');
   const [reactingMsgId, setReactingMsgId] = useState<string | null>(null);
+  const [replyingTo, setReplyingTo] = useState<ChatMessage['replyTo'] | null>(null);
+
+  // WhatsApp-inspired scroll & keyboard preservation refs
+  const messagesScrollRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const isNearBottomRef = useRef(true);
+  const pendingForceScrollRef = useRef(false);
+  const prevConvIdRef = useRef<string | undefined>(undefined);
+  const prevMsgCountRef = useRef<number>(0);
+
+  const [showScrollBottomBtn, setShowScrollBottomBtn] = useState(false);
+  const [unreadBelowCount, setUnreadBelowCount] = useState(0);
 
   useEffect(() => {
     if (!targetWith) return;
@@ -128,22 +143,99 @@ export function MessagesPage() {
   const activeMeta = activeConversation ? getConversationMeta(activeConversation) : null;
   const isPeerTyping = activeConversation ? Boolean(typingConversations[activeConversation.id]) : false;
 
+  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    const el = messagesScrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior });
+    isNearBottomRef.current = true;
+    setShowScrollBottomBtn(false);
+    setUnreadBelowCount(0);
+  };
+
+  const handleMessagesScroll = () => {
+    const el = messagesScrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const nearBottom = distanceFromBottom <= 88;
+    isNearBottomRef.current = nearBottom;
+    if (nearBottom) {
+      setShowScrollBottomBtn(false);
+      setUnreadBelowCount(0);
+    } else if (distanceFromBottom > 140) {
+      setShowScrollBottomBtn(true);
+    }
+  };
+
+  // Keep newly sent messages visible, reset cleanly on conversation switch, and track unread below
+  useLayoutEffect(() => {
+    if (!activeConversation) return;
+    const convChanged = prevConvIdRef.current !== activeConversation.id;
+    const msgCount = activeConversation.messages.length;
+    const prevCount = prevMsgCountRef.current;
+
+    if (convChanged) {
+      prevConvIdRef.current = activeConversation.id;
+      prevMsgCountRef.current = msgCount;
+      isNearBottomRef.current = true;
+      pendingForceScrollRef.current = false;
+      setUnreadBelowCount(0);
+      setShowScrollBottomBtn(false);
+      setReactingMsgId(null);
+      setReplyingTo(null);
+      requestAnimationFrame(() => {
+        const el = messagesScrollRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+      return;
+    }
+
+    if (msgCount > prevCount) {
+      const added = activeConversation.messages.slice(prevCount);
+      const hasMyNewMsg = added.some((m) => m.senderId === currentUserId);
+      const shouldAutoScroll =
+        pendingForceScrollRef.current || hasMyNewMsg || isNearBottomRef.current;
+
+      if (shouldAutoScroll) {
+        pendingForceScrollRef.current = false;
+        requestAnimationFrame(() => scrollToBottom('smooth'));
+      } else {
+        setUnreadBelowCount((c) => c + added.length);
+        setShowScrollBottomBtn(true);
+      }
+    } else if (isPeerTyping && isNearBottomRef.current) {
+      requestAnimationFrame(() => scrollToBottom('smooth'));
+    }
+
+    prevMsgCountRef.current = msgCount;
+  }, [activeConversation, activeConversation?.messages.length, isPeerTyping, currentUserId]);
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeConversation || !draft.trim()) return;
-    sendMessage(activeConversation.id, draft);
+    pendingForceScrollRef.current = true;
+    sendMessage(activeConversation.id, draft, undefined, replyingTo ?? undefined);
     setDraft('');
+    setReplyingTo(null);
     setShowEmojis(false);
+    // Preserve native iPad/mobile keyboard focus synchronously
+    requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handleSimulateAttachment = () => {
     if (!activeConversation) return;
+    pendingForceScrollRef.current = true;
     sendMessage(
       activeConversation.id,
       'Shared a preview clip',
-      'Project_Cut_Preview_1080p.mp4 (Simulated)'
+      'Project_Cut_Preview_1080p.mp4 (Simulated)',
+      replyingTo ?? undefined
     );
+    setReplyingTo(null);
     showToast('Simulated attachment sent', 'info');
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const iconForNotif = (type: NotificationType) => {
@@ -381,166 +473,294 @@ export function MessagesPage() {
             </div>
 
             <div className="flex-1 min-h-0 flex">
-              <div className="flex-1 flex flex-col min-w-0">
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                  {activeConversation.messages.map((msg, msgIdx) => {
-                    const isMine = msg.senderId === currentUserId;
-                    const sender = getCreator(msg.senderId);
-                    const pickerOpen = reactingMsgId === msg.id;
+              <div className="relative flex-1 flex flex-col min-w-0">
+                <div className="relative flex-1 min-h-0">
+                  <div
+                    ref={messagesScrollRef}
+                    onScroll={handleMessagesScroll}
+                    aria-label="Conversation messages"
+                    className="h-full overflow-y-auto overflow-x-hidden px-3 sm:px-4 pt-4 pb-6 overscroll-y-contain"
+                  >
+                    {activeConversation.messages.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-center px-6 py-10">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl liquid-glass mb-3 text-[var(--accent-primary)]">
+                          <MessageCircle className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">
+                          Start the conversation
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--text-muted)] max-w-xs">
+                          Private messages stay isolated from AI indexing and recommendations.
+                        </p>
+                      </div>
+                    ) : (
+                      activeConversation.messages.map((msg, msgIdx) => {
+                        const isMine = msg.senderId === currentUserId;
+                        const prevMsg = msgIdx > 0 ? activeConversation.messages[msgIdx - 1] : null;
+                        const sameSenderAsPrev = Boolean(prevMsg && prevMsg.senderId === msg.senderId);
+                        const sender = getCreator(msg.senderId);
+                        const pickerOpen = reactingMsgId === msg.id;
 
-                    return (
-                      <div
-                        key={msg.id}
-                        className={`group flex flex-col animate-bubble-in ${
-                          isMine ? 'items-end' : 'items-start'
-                        }`}
-                      >
-                        {!isMine && activeConversation.type === 'group' && sender && (
-                          <span className="mb-1 ml-1 text-[10px] font-semibold text-[var(--text-muted)]">
-                            {sender.displayName}
-                          </span>
-                        )}
-
-                        <div className="relative flex items-center gap-1.5 max-w-[82%]">
-                          {isMine && (
-                            <button
-                              type="button"
-                              onClick={() => setReactingMsgId(pickerOpen ? null : msg.id)}
-                              className="opacity-0 group-hover:opacity-100 focus:opacity-100 rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] transition-opacity cursor-pointer"
-                              aria-label="React to message"
-                            >
-                              <Smile className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-
+                        return (
                           <div
-                            onDoubleClick={() =>
-                              toggleMessageReaction(activeConversation.id, msg.id, '❤️')
-                            }
-                            className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed cursor-pointer ${
-                              isMine
-                                ? 'bg-[var(--accent-primary)] text-white rounded-br-sm shadow-xs'
-                                : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] rounded-bl-sm'
-                            }`}
+                            key={msg.id}
+                            className={`group flex flex-col ${
+                              isMine ? 'animate-msg-send items-end' : 'animate-bubble-in items-start'
+                            } ${msgIdx === 0 ? '' : sameSenderAsPrev ? 'mt-1.5' : 'mt-3.5'}`}
                           >
-                            <p>{msg.text}</p>
-                            {msg.attachment && (
+                            {!isMine && !sameSenderAsPrev && activeConversation.type === 'group' && sender && (
+                              <span className="mb-1 ml-1.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                                {sender.displayName}
+                              </span>
+                            )}
+
+                            <div
+                              onTouchStart={() => {
+                                if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                                longPressTimerRef.current = window.setTimeout(() => {
+                                  setReactingMsgId(msg.id);
+                                }, 420);
+                              }}
+                              onTouchEnd={() => {
+                                if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                              }}
+                              onTouchMove={() => {
+                                if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                              }}
+                              className="relative flex items-center gap-1 max-w-[84%] sm:max-w-[78%] min-w-0"
+                            >
+                              {isMine && (
+                                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                      setReplyingTo({
+                                        id: msg.id,
+                                        senderName: 'You',
+                                        text: msg.text,
+                                      });
+                                      inputRef.current?.focus({ preventScroll: true });
+                                    }}
+                                    className="pressable rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                                    aria-label="Reply to message"
+                                    title="Reply"
+                                  >
+                                    <Reply className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setReactingMsgId(pickerOpen ? null : msg.id)}
+                                    className="pressable rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                                    aria-label="React to message"
+                                    title="React"
+                                  >
+                                    <Smile className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              )}
+
                               <div
-                                className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border ${
+                                onDoubleClick={() =>
+                                  toggleMessageReaction(activeConversation.id, msg.id, '❤️')
+                                }
+                                className={`min-w-0 max-w-full overflow-hidden px-3.5 py-2.5 text-sm leading-relaxed cursor-pointer select-text transition-transform duration-150 ${
                                   isMine
-                                    ? 'bg-black/20 text-white border-white/20'
-                                    : 'bg-[var(--bg-surface)] text-[var(--accent-blue)] border-[var(--border-subtle)]'
+                                    ? 'chat-bubble-outgoing text-white rounded-[20px] rounded-br-[6px]'
+                                    : 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] rounded-[20px] rounded-bl-[6px] shadow-xs'
                                 }`}
                               >
-                                📎 {msg.attachment.label}
+                                {msg.replyTo && (
+                                  <div
+                                    className={`mb-1.5 min-w-0 max-w-full overflow-hidden rounded-lg border-l-2 px-2.5 py-1 text-[11px] ${
+                                      isMine
+                                        ? 'border-white/75 bg-black/20 text-white/90'
+                                        : 'border-[var(--accent-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                                    }`}
+                                  >
+                                    <p className="font-semibold truncate">{msg.replyTo.senderName}</p>
+                                    <p className="line-clamp-2 break-words opacity-85">{msg.replyTo.text}</p>
+                                  </div>
+                                )}
+                                <p className="break-words">{msg.text}</p>
+                                {msg.attachment && (
+                                  <div
+                                    className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border ${
+                                      isMine
+                                        ? 'bg-black/20 text-white border-white/20'
+                                        : 'bg-[var(--bg-surface)] text-[var(--accent-blue)] border-[var(--border-subtle)]'
+                                    }`}
+                                  >
+                                    📎 {msg.attachment.label}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
 
-                          {!isMine && (
-                            <button
-                              type="button"
-                              onClick={() => setReactingMsgId(pickerOpen ? null : msg.id)}
-                              className="opacity-0 group-hover:opacity-100 focus:opacity-100 rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] transition-opacity cursor-pointer"
-                              aria-label="React to message"
-                            >
-                              <Smile className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-
-                          {/* Animated Reaction Picker */}
-                          {pickerOpen && (
-                            <div
-                              onMouseLeave={() => setReactingMsgId(null)}
-                              className={`animate-modal-in absolute ${
-                                msgIdx < 2 ? 'top-full mt-1.5' : '-top-10'
-                              } z-20 flex items-center gap-1 rounded-full liquid-glass-strong px-2 py-1 ${
-                                isMine ? 'right-0' : 'left-0'
-                              }`}
-                            >
-                              {REACTION_EMOJIS.map((emoji) => (
-                                <button
-                                  key={emoji}
-                                  type="button"
-                                  onClick={() => {
-                                    toggleMessageReaction(activeConversation.id, msg.id, emoji);
-                                    setReactingMsgId(null);
-                                  }}
-                                  className="pressable rounded-full p-1 text-sm hover:scale-125 transition-transform cursor-pointer"
-                                >
-                                  {emoji}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Reactions + Timestamp + Delivered/Read State */}
-                        <div className="mt-1 flex items-center gap-1.5 px-1">
-                          {msg.reactions && msg.reactions.length > 0 && (
-                            <div className="flex items-center gap-1">
-                              {msg.reactions.map((r) => (
-                                <button
-                                  key={r}
-                                  type="button"
-                                  onClick={() =>
-                                    toggleMessageReaction(activeConversation.id, msg.id, r)
-                                  }
-                                  className="animate-heart-pop rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] cursor-pointer"
-                                >
-                                  {r}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <span className="font-mono-num text-[10px] text-[var(--text-muted)]">
-                            {msg.timestamp}
-                          </span>
-                          {isMine && (
-                            <span className="text-[10px] text-[var(--text-muted)] inline-flex items-center">
-                              {msg.status === 'sending' ? (
-                                <span className="italic">Sending...</span>
-                              ) : msg.status === 'delivered' ? (
-                                <Check className="h-3 w-3" />
-                              ) : (
-                                <CheckCheck className="h-3 w-3 text-[var(--accent-blue)]" />
+                              {!isMine && (
+                                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onClick={() => setReactingMsgId(pickerOpen ? null : msg.id)}
+                                    className="pressable rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                                    aria-label="React to message"
+                                    title="React"
+                                  >
+                                    <Smile className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                      setReplyingTo({
+                                        id: msg.id,
+                                        senderName: sender?.displayName || activeMeta.name,
+                                        text: msg.text,
+                                      });
+                                      inputRef.current?.focus({ preventScroll: true });
+                                    }}
+                                    className="pressable rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                                    aria-label="Reply to message"
+                                    title="Reply"
+                                  >
+                                    <Reply className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
                               )}
-                            </span>
-                          )}
+
+                              {/* Animated Reaction Picker */}
+                              {pickerOpen && (
+                                <div
+                                  onMouseLeave={() => setReactingMsgId(null)}
+                                  className={`animate-modal-in absolute ${
+                                    msgIdx < 2 ? 'top-full mt-1.5' : '-top-10'
+                                  } z-20 flex items-center gap-1 rounded-full liquid-glass-strong px-2 py-1 ${
+                                    isMine ? 'right-0' : 'left-0'
+                                  }`}
+                                >
+                                  {REACTION_EMOJIS.map((emoji) => (
+                                    <button
+                                      key={emoji}
+                                      type="button"
+                                      onClick={() => {
+                                        toggleMessageReaction(activeConversation.id, msg.id, emoji);
+                                        setReactingMsgId(null);
+                                      }}
+                                      className="pressable rounded-full p-1 text-sm hover:scale-125 transition-transform cursor-pointer"
+                                    >
+                                      {emoji}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Reactions + Timestamp + Delivered/Read State */}
+                            <div className="mt-1 flex items-center gap-1.5 px-1">
+                              {msg.reactions && msg.reactions.length > 0 && (
+                                <div className="flex items-center gap-1">
+                                  {msg.reactions.map((r) => (
+                                    <button
+                                      key={r}
+                                      type="button"
+                                      onClick={() =>
+                                        toggleMessageReaction(activeConversation.id, msg.id, r)
+                                      }
+                                      className="animate-heart-pop rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] cursor-pointer"
+                                    >
+                                      {r}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              <span className="font-mono-num text-[10px] text-[var(--text-muted)]">
+                                {msg.timestamp}
+                              </span>
+                              {isMine && (
+                                <span className="text-[10px] text-[var(--text-muted)] inline-flex items-center transition-opacity duration-200">
+                                  {msg.status === 'sending' ? (
+                                    <span className="italic">Sending...</span>
+                                  ) : msg.status === 'delivered' ? (
+                                    <Check className="h-3 w-3" />
+                                  ) : (
+                                    <CheckCheck className="h-3 w-3 text-[var(--accent-blue)]" />
+                                  )}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+
+                    {/* Animated Typing Indicator Bubble */}
+                    {isPeerTyping && (
+                      <div className="mt-3 flex items-start animate-bubble-in">
+                        <div className="flex items-center gap-1.5 rounded-[20px] rounded-bl-[6px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
+                            style={{ animationDelay: '0ms' }}
+                          />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
+                            style={{ animationDelay: '160ms' }}
+                          />
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
+                            style={{ animationDelay: '320ms' }}
+                          />
                         </div>
                       </div>
-                    );
-                  })}
+                    )}
+                  </div>
 
-                  {/* Animated Typing Indicator Bubble */}
-                  {isPeerTyping && (
-                    <div className="flex items-start animate-bubble-in">
-                      <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
-                          style={{ animationDelay: '0ms' }}
-                        />
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
-                          style={{ animationDelay: '160ms' }}
-                        />
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)] animate-typing-dot"
-                          style={{ animationDelay: '320ms' }}
-                        />
-                      </div>
-                    </div>
+                  {/* WhatsApp-Inspired Floating Latest-Message Arrow */}
+                  {showScrollBottomBtn && activeConversation.messages.length > 0 && (
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => scrollToBottom('smooth')}
+                      aria-label="Scroll to latest message"
+                      className="animate-modal-in pressable-pill absolute bottom-3.5 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full liquid-glass-strong text-[var(--text-primary)] cursor-pointer"
+                    >
+                      <ChevronDown className="h-5 w-5" />
+                      {unreadBelowCount > 0 && (
+                        <span className="font-mono-num absolute -top-2 -right-1 min-w-5 h-5 rounded-full scrollify-gradient px-1.5 text-[10px] font-bold text-white flex items-center justify-center shadow-md">
+                          {unreadBelowCount}
+                        </span>
+                      )}
+                    </button>
                   )}
                 </div>
 
-                {/* Composer */}
-                <div className="relative border-t border-[var(--border-subtle)] p-3 bg-[var(--bg-secondary)]">
+                {/* Liquid Glass Composer */}
+                <div className="relative border-t border-[var(--glass-border)] p-3 liquid-glass rounded-none border-x-0 border-b-0">
+                  {replyingTo && (
+                    <div className="animate-modal-in mb-2 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-2 text-xs">
+                      <div className="min-w-0 border-l-2 border-[var(--accent-primary)] pl-2.5">
+                        <p className="font-semibold text-[var(--accent-primary)] truncate">
+                          Replying to {replyingTo.senderName}
+                        </p>
+                        <p className="text-[var(--text-secondary)] truncate">{replyingTo.text}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setReplyingTo(null)}
+                        aria-label="Cancel reply"
+                        className="pressable rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+
                   {showEmojis && (
-                    <div className="animate-modal-in mb-2 flex items-center gap-1.5 rounded-xl liquid-glass-strong p-2 w-fit">
+                    <div className="animate-modal-in mb-2 flex items-center gap-1.5 rounded-2xl liquid-glass-strong p-2 w-fit">
                       {QUICK_EMOJIS.map((em) => (
                         <button
                           key={em}
                           type="button"
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={() => setDraft((d) => `${d}${em}`)}
                           className="pressable rounded-lg p-1.5 text-base hover:bg-[var(--bg-hover)] cursor-pointer"
                         >
@@ -550,37 +770,46 @@ export function MessagesPage() {
                     </div>
                   )}
 
-                  <form onSubmit={handleSend} className="flex items-center gap-2">
+                  <form onSubmit={handleSend} className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <button
                       type="button"
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={() => setShowEmojis((s) => !s)}
-                      className="pressable rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                      className="pressable shrink-0 rounded-xl p-1.5 sm:p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
                       aria-label="Insert emoji"
                     >
                       <Smile className="h-5 w-5" />
                     </button>
                     <button
                       type="button"
+                      onMouseDown={(e) => e.preventDefault()}
                       onClick={handleSimulateAttachment}
-                      className="pressable rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                      className="pressable shrink-0 rounded-xl p-1.5 sm:p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
                       aria-label="Send simulated attachment"
                     >
                       <Paperclip className="h-5 w-5" />
                     </button>
                     <input
+                      ref={inputRef}
                       type="text"
+                      enterKeyHint="send"
+                      autoComplete="off"
                       value={draft}
                       onChange={(e) => {
                         setDraft(e.target.value);
                         playSound('typing');
                       }}
                       placeholder="Message..."
-                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
+                      className="min-w-0 flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-input)]/85 px-3.5 sm:px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      disabled={!draft.trim()}
-                      className="pressable inline-flex items-center justify-center rounded-xl scrollify-gradient px-4 py-2.5 text-white disabled:opacity-40 cursor-pointer"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onPointerDown={(e) => e.preventDefault()}
+                      aria-disabled={!draft.trim()}
+                      className={`pressable-pill shrink-0 inline-flex items-center justify-center rounded-2xl scrollify-gradient px-3.5 sm:px-4 py-2.5 text-white shadow-sm cursor-pointer transition-opacity ${
+                        !draft.trim() ? 'opacity-45' : 'opacity-100'
+                      }`}
                       aria-label="Send message"
                     >
                       <Send className="h-4 w-4" />

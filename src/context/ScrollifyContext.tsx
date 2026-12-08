@@ -116,7 +116,12 @@ interface ScrollifyContextValue {
   conversations: Conversation[];
   typingConversations: Record<string, boolean>;
   unreadMessagesCount: number;
-  sendMessage: (conversationId: string, text: string, attachmentLabel?: string) => void;
+  sendMessage: (
+    conversationId: string,
+    text: string,
+    attachmentLabel?: string,
+    replyTo?: Conversation['messages'][number]['replyTo']
+  ) => void;
   toggleMessageReaction: (conversationId: string, messageId: string, emoji: string) => void;
   markConversationRead: (conversationId: string) => void;
   toggleMuteConversation: (conversationId: string) => void;
@@ -455,7 +460,12 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
     [conversations]
   );
 
-  const sendMessage = (conversationId: string, text: string, attachmentLabel?: string) => {
+  const sendMessage = (
+    conversationId: string,
+    text: string,
+    attachmentLabel?: string,
+    replyTo?: Conversation['messages'][number]['replyTo']
+  ) => {
     const trimmed = text.trim();
     if (!trimmed && !attachmentLabel) return;
     const now = new Date();
@@ -463,7 +473,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
       .getMinutes()
       .toString()
       .padStart(2, '0')}`;
-    const msgId = `msg-${Date.now()}`;
+    const msgId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
     setConversations((prev) =>
       prev.map((conv) => {
@@ -479,6 +489,7 @@ export function ScrollifyProvider({ children }: { children: React.ReactNode }) {
               text: trimmed || 'Shared an attachment',
               timestamp: hhmm,
               status: 'sending',
+              replyTo,
               attachment: attachmentLabel
                 ? { type: 'image', label: attachmentLabel }
                 : undefined,
