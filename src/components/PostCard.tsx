@@ -108,7 +108,7 @@ export function PostCard({ post, compact = false }: PostCardProps) {
   };
 
   return (
-    <article className="theme-surface card-hover-lift rounded-xl border transition-colors hover:border-[var(--border-strong)]">
+    <article className="theme-surface card-hover-lift rounded-2xl border transition-colors hover:border-[var(--border-strong)]">
       {post.isRecommended &&
         post.recommendationReason &&
         settings.contentPreferences.recommendationTransparency && (
@@ -342,7 +342,7 @@ export function PostCard({ post, compact = false }: PostCardProps) {
         {post.mediaUrl && (
           <div
             onClick={handleMediaTap}
-            className={`relative mt-3.5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black select-none ${
+            className={`relative mt-3.5 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black select-none ${
               post.type === 'video' ? 'cursor-pointer group' : 'cursor-pointer'
             }`}
           >

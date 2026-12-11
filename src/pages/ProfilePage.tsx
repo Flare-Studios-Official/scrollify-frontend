@@ -213,12 +213,26 @@ export function ProfilePage() {
         </div>
       </header>
 
-      {/* INSTAGRAM-INSPIRED IDENTITY SECTION */}
-      <section className="theme-surface rounded-2xl border p-4 sm:p-6 space-y-5">
-        <div className="flex items-center gap-5 sm:gap-8">
+      {/* INSTAGRAM-INSPIRED IDENTITY SECTION WITH ATMOSPHERIC COVER */}
+      <section className="theme-surface overflow-hidden rounded-2xl border">
+        {/* Dynamic Cover Backdrop */}
+        <div className="relative h-24 sm:h-32 w-full overflow-hidden bg-gradient-to-r from-violet-600/35 via-pink-500/25 to-sky-500/30">
+          {(creatorPosts[0]?.mediaUrl || creatorReels[0]?.thumbnailUrl) && (
+            <img
+              src={creatorPosts[0]?.mediaUrl || creatorReels[0]?.thumbnailUrl}
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover scale-110 blur-xl opacity-55"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-surface)] via-transparent to-black/20" />
+        </div>
+
+        <div className="px-4 sm:px-6 pb-5 sm:pb-6 -mt-10 sm:-mt-12 relative space-y-5">
+        <div className="flex items-end sm:items-center gap-4 sm:gap-7">
           {/* Avatar */}
           <div className="relative shrink-0">
-            <div className="rounded-full p-[2.5px] scrollify-gradient">
+            <div className="rounded-full p-[3px] scrollify-gradient shadow-lg">
               <MediaImage
                 src={profile.avatar}
                 alt={profile.displayName}
@@ -390,7 +404,7 @@ export function ProfilePage() {
         <div
           role="tablist"
           aria-label="Profile sections"
-          className="grid grid-cols-4 border-t border-[var(--border-subtle)] -mx-4 sm:-mx-6 px-2 pt-1"
+          className="grid grid-cols-4 border-t border-[var(--border-subtle)] -mx-4 sm:-mx-6 -mb-5 sm:-mb-6 px-2 pt-1"
         >
           {profileTabs.map((t) => {
             const Icon = t.icon;
@@ -423,6 +437,7 @@ export function ProfilePage() {
               </button>
             );
           })}
+        </div>
         </div>
       </section>
 
@@ -671,7 +686,7 @@ export function ProfilePage() {
                     type="text"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-xs text-[var(--text-primary)]"
                   />
                 </div>
                 <div>
@@ -682,7 +697,7 @@ export function ProfilePage() {
                     type="text"
                     value={editWebsite}
                     onChange={(e) => setEditWebsite(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2 text-xs text-[var(--text-primary)]"
                   />
                 </div>
               </div>
