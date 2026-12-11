@@ -29,6 +29,7 @@ export function AppLayout() {
     setCreateModalOpen,
     settings,
     updateSettings,
+    playSound,
     toast,
     showToast,
   } = useScrollify();
@@ -95,7 +96,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex flex-col md:flex-row">
       {/* DESKTOP SIDEBAR (1280px+) — Strictly 4 Primary Nav Items */}
-      <aside className="hidden xl:flex w-[244px] shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-secondary)] sticky top-0 h-screen z-30 px-3.5 py-5 transition-colors duration-200">
+      <aside className="hidden xl:flex w-[244px] shrink-0 flex-col justify-between border-r border-[var(--glass-border)] liquid-glass rounded-none border-y-0 border-l-0 sticky top-0 h-screen z-30 px-3.5 py-5 transition-colors duration-200">
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between px-2">
             <Link to="/" className="pressable inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-xl">
@@ -103,7 +104,17 @@ export function AppLayout() {
             </Link>
           </div>
 
-          <nav aria-label="Primary navigation" className="space-y-1.5">
+          <nav aria-label="Primary navigation" className="relative space-y-1.5">
+            {(() => {
+              const activeIdx = Math.max(0, primaryNav.findIndex((i) => isRouteActive(i)));
+              return (
+                <span
+                  aria-hidden="true"
+                  className="liquid-tab-lens pointer-events-none absolute left-0 right-0 top-0 h-[42px] rounded-xl"
+                  style={{ transform: `translateY(${activeIdx * 48}px)` }}
+                />
+              );
+            })()}
             {primaryNav.map((item) => {
               const Icon = item.icon;
               const active = isRouteActive(item);
@@ -113,10 +124,11 @@ export function AppLayout() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className={`pressable group relative flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-all duration-150 ${
+                  onClick={() => playSound('tab')}
+                  className={`pressable-pill group relative z-10 flex h-[42px] items-center justify-between rounded-xl px-3.5 text-[14px] font-semibold transition-colors duration-150 ${
                     active
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-xs'
-                      : 'text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <span className="flex items-center gap-3.5">
@@ -274,7 +286,17 @@ export function AppLayout() {
 
         <div className="w-6 h-px bg-[var(--border-subtle)]" />
 
-        <nav className="flex flex-col items-center gap-1.5">
+        <nav className="relative flex flex-col items-center gap-1.5">
+          {(() => {
+            const activeIdx = Math.max(0, primaryNav.findIndex((i) => isRouteActive(i)));
+            return (
+              <span
+                aria-hidden="true"
+                className="liquid-tab-lens pointer-events-none absolute left-0 top-0 h-11 w-11 rounded-2xl"
+                style={{ transform: `translateY(${activeIdx * 50}px)` }}
+              />
+            );
+          })()}
           {primaryNav.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item);
@@ -286,9 +308,10 @@ export function AppLayout() {
                 end={item.end}
                 title={item.label}
                 aria-label={item.label}
-                className={`pressable-pill relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 ${
+                onClick={() => playSound('tab')}
+                className={`pressable-pill relative z-10 flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-150 ${
                   active
-                    ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-xs ring-1 ring-[var(--border-strong)]'
+                    ? 'text-[var(--accent-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -352,7 +375,17 @@ export function AppLayout() {
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-30 md:hidden liquid-glass border-t border-[var(--glass-border)] px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
-        <div className="mx-auto max-w-md grid grid-cols-4 items-center gap-1">
+        <div className="relative mx-auto max-w-md grid grid-cols-4 items-center gap-1">
+          {(() => {
+            const activeIdx = Math.max(0, primaryNav.findIndex((i) => isRouteActive(i)));
+            return (
+              <span
+                aria-hidden="true"
+                className="liquid-tab-lens pointer-events-none absolute inset-y-0 left-0 w-1/4 rounded-2xl"
+                style={{ transform: `translateX(${activeIdx * 100}%)` }}
+              />
+            );
+          })()}
           {primaryNav.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item);
@@ -363,9 +396,10 @@ export function AppLayout() {
                 to={item.to}
                 end={item.end}
                 aria-label={item.label}
-                className={`pressable-pill relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition-all duration-150 ${
+                onClick={() => playSound('tab')}
+                className={`pressable-pill relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition-colors duration-150 ${
                   active
-                    ? 'text-[var(--text-primary)] bg-[var(--accent-soft-violet)]'
+                    ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >

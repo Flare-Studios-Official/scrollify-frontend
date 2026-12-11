@@ -27,12 +27,12 @@
     --accent-soft-blue: rgba(124, 212, 253, 0.14);
     --accent-soft-pink: rgba(236, 72, 153, 0.16);
 
-    --glass-bg: rgba(20, 23, 32, 0.56);
-    --glass-bg-strong: rgba(24, 28, 39, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(124, 92, 255, 0.09) 100%);
-    --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+    --glass-bg: rgba(22, 26, 38, 0.48);
+    --glass-bg-strong: rgba(26, 31, 45, 0.68);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 44%, rgba(124, 92, 255, 0.14) 100%);
+    --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 3px 10px rgba(0, 0, 0, 0.32);
     --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 
     --btn-solid-bg: #FFFFFF;
@@ -65,12 +65,12 @@
     --accent-soft-blue: rgba(2, 132, 199, 0.11);
     --accent-soft-pink: rgba(219, 39, 119, 0.11);
 
-    --glass-bg: rgba(255, 255, 255, 0.56);
-    --glass-bg-strong: rgba(255, 255, 255, 0.74);
-    --glass-border: rgba(255, 255, 255, 0.78);
-    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
-    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(124, 92, 255, 0.06) 100%);
-    --glass-shadow: 0 12px 34px rgba(15, 23, 42, 0.13), 0 2px 10px rgba(15, 23, 42, 0.07);
+    --glass-bg: rgba(255, 255, 255, 0.52);
+    --glass-bg-strong: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.86);
+    --glass-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(124, 92, 255, 0.10) 100%);
+    --glass-shadow: 0 14px 38px rgba(15, 23, 42, 0.15), 0 3px 12px rgba(15, 23, 42, 0.08);
     --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 
     --btn-solid-bg: #0F1218;
