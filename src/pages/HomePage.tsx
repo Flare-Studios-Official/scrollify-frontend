@@ -139,9 +139,18 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* For you / Following Tabs + Content Filter */}
-            <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-1">
-              <div role="tablist" aria-label="Home feed streams" className="flex items-center gap-3.5 sm:gap-5 shrink-0">
+            {/* Apple Liquid Segmented Stream Switcher + Content Filter */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] py-2">
+              <div
+                role="tablist"
+                aria-label="Home feed streams"
+                className="relative grid grid-cols-2 rounded-full border border-[var(--glass-border)] bg-[var(--bg-elevated)]/80 p-0.5 shrink-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="liquid-tab-lens pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full"
+                  style={{ transform: `translateX(${feedTab === 'following' ? '100%' : '0%'})` }}
+                />
                 {(
                   [
                     { id: 'for-you', label: 'For you' },
@@ -156,24 +165,19 @@ export function HomePage() {
                       aria-selected={active}
                       type="button"
                       onClick={() => triggerTabTransition(t.id)}
-                      className={`relative py-2.5 whitespace-nowrap text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                      className={`pressable-pill relative z-10 rounded-full px-4 py-1.5 whitespace-nowrap text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer ${
                         active
                           ? 'text-[var(--text-primary)]'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {t.label}
-                      <span
-                        className={`absolute bottom-0 inset-x-0 h-[2.5px] rounded-full bg-[var(--accent-primary)] transition-transform duration-200 origin-center ${
-                          active ? 'scale-x-100' : 'scale-x-0'
-                        }`}
-                      />
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex items-center gap-1 pb-1">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -186,10 +190,10 @@ export function HomePage() {
                     key={f.id}
                     type="button"
                     onClick={() => setTypeFilter(f.id)}
-                    className={`pressable rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                    className={`pressable-pill rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
                       typeFilter === f.id
-                        ? 'bg-[var(--accent-soft-violet)] text-[var(--accent-primary)]'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                        ? 'bg-[var(--accent-soft-violet)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/30'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {f.label}
@@ -198,6 +202,60 @@ export function HomePage() {
               </div>
             </div>
           </header>
+
+          {/* Creator Spotlights Strip (Instagram-inspired ring shelf) */}
+          <section aria-label="Active creators" className="theme-surface rounded-2xl border px-3.5 py-3">
+            <div className="flex items-center gap-3.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setCreateModalOpen(true)}
+                className="pressable shrink-0 flex flex-col items-center gap-1.5 w-16 cursor-pointer group"
+              >
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-[var(--accent-primary)]/50 bg-[var(--bg-elevated)] group-hover:border-[var(--accent-primary)]">
+                  <MediaImage
+                    src={currentUser.avatar}
+                    alt={currentUser.displayName}
+                    className="h-12 w-12 rounded-full object-cover opacity-85"
+                  />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full scrollify-gradient text-white ring-2 ring-[var(--bg-surface)] shadow-xs">
+                    <Plus className="h-3 w-3" />
+                  </span>
+                </div>
+                <span className="w-full truncate text-center text-[11px] font-medium text-[var(--text-secondary)]">
+                  Your drop
+                </span>
+              </button>
+
+              {creators
+                .filter((c) => c.id !== currentUser.id)
+                .slice(0, 7)
+                .map((creator) => {
+                  const hasReel = shorts.some((s) => s.creatorId === creator.id);
+                  return (
+                    <Link
+                      key={creator.id}
+                      to={
+                        hasReel
+                          ? `/reels?id=${shorts.find((s) => s.creatorId === creator.id)?.id}`
+                          : `/profile/${creator.username}`
+                      }
+                      className="pressable shrink-0 flex flex-col items-center gap-1.5 w-16 group"
+                    >
+                      <div className="rounded-full p-[2.5px] bg-gradient-to-tr from-pink-500 via-violet-500 to-sky-400 group-hover:scale-105 transition-transform">
+                        <MediaImage
+                          src={creator.avatar}
+                          alt={creator.displayName}
+                          className="h-12 w-12 rounded-full object-cover ring-2 ring-[var(--bg-surface)]"
+                        />
+                      </div>
+                      <span className="w-full truncate text-center text-[11px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                        {creator.displayName.split(' ')[0]}
+                      </span>
+                    </Link>
+                  );
+                })}
+            </div>
+          </section>
 
           {/* Feed Stream Content */}
           {isSwitching ? (

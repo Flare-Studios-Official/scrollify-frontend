@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  ArrowDown,
+  ArrowUp,
   Bookmark,
   CheckCircle2,
   Eye,
@@ -398,12 +400,29 @@ function ReelSlide({
           </div>
         </div>
 
-        {/* Bottom Live Progress Bar */}
-        <div className="pointer-events-none absolute bottom-0 inset-x-0 h-1 bg-white/20">
-          <div
-            className="h-full scrollify-gradient transition-[width] duration-200 ease-linear"
-            style={{ width: `${Math.min(100, progress)}%` }}
-          />
+        {/* Bottom Interactive Progress Bar */}
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            const vid = videoRef.current;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const targetSec = ratio * (vid?.duration || short.durationSeconds);
+            if (vid && !videoFailed && vid.readyState >= 1) {
+              vid.currentTime = targetSec;
+            }
+            setElapsedSec(targetSec);
+            setProgress(ratio * 100);
+          }}
+          className="group/bar absolute bottom-0 inset-x-0 h-3 flex items-end cursor-pointer"
+          title="Seek Reel"
+        >
+          <div className="w-full h-1 group-hover/bar:h-1.5 bg-white/20 transition-all">
+            <div
+              className="h-full scrollify-gradient transition-[width] duration-150 ease-linear"
+              style={{ width: `${Math.min(100, progress)}%` }}
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -500,8 +519,20 @@ export function ShortsPage() {
     showToast('Comment added (local)', 'success');
   };
 
+  const activeReel = shorts[activeIndex];
+
   return (
     <div className="relative h-[calc(100dvh-4.15rem-env(safe-area-inset-bottom))] md:h-screen w-full bg-[var(--bg-base)] overflow-hidden transition-colors duration-200">
+      {/* Subtle Ambient Aura on Desktop/Tablet matching active Reel */}
+      {activeReel?.thumbnailUrl && (
+        <img
+          src={activeReel.thumbnailUrl}
+          alt=""
+          aria-hidden="true"
+          className="hidden md:block pointer-events-none absolute inset-0 h-full w-full object-cover scale-125 blur-3xl opacity-20 dark:opacity-25 transition-opacity duration-500"
+        />
+      )}
+
       {/* Continuous Natural Vertical Scroll Container with CSS Snap */}
       <div
         ref={containerRef}
@@ -523,18 +554,46 @@ export function ShortsPage() {
         ))}
       </div>
 
-      {/* Subtle Scroll Progress Indicator Dots on Desktop/Tablet */}
-      <div className="pointer-events-none hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 flex-col items-center gap-1.5 z-20">
-        {shorts.map((s, idx) => (
-          <span
-            key={s.id}
-            className={`rounded-full transition-all duration-200 ${
-              idx === activeIndex
-                ? 'h-5 w-1.5 bg-[var(--accent-primary)]'
-                : 'h-1.5 w-1.5 bg-[var(--border-strong)]'
-            }`}
-          />
-        ))}
+      {/* Subtle Scroll Progress Indicator + Quick Step Controls on Desktop/Tablet */}
+      <div className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 flex-col items-center gap-3 z-20">
+        <button
+          type="button"
+          onClick={() => {
+            const prev = Math.max(0, activeIndex - 1);
+            slideRefs.current[prev]?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          disabled={activeIndex === 0}
+          aria-label="Previous Reel"
+          className="pressable flex h-9 w-9 items-center justify-center rounded-full liquid-glass text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+
+        <div className="pointer-events-none flex flex-col items-center gap-1.5">
+          {shorts.map((s, idx) => (
+            <span
+              key={s.id}
+              className={`rounded-full transition-all duration-200 ${
+                idx === activeIndex
+                  ? 'h-5 w-1.5 bg-[var(--accent-primary)]'
+                  : 'h-1.5 w-1.5 bg-[var(--border-strong)]'
+              }`}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            const next = Math.min(shorts.length - 1, activeIndex + 1);
+            slideRefs.current[next]?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          disabled={activeIndex >= shorts.length - 1}
+          aria-label="Next Reel"
+          className="pressable flex h-9 w-9 items-center justify-center rounded-full liquid-glass text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+        >
+          <ArrowDown className="h-4 w-4" />
+        </button>
       </div>
 
       {/* Reel Comments Drawer */}
