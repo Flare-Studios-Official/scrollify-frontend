@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -21,6 +21,7 @@ import { SimulatedPlayer } from '../components/SimulatedPlayer';
 
 export function WatchPage() {
   const { videoId } = useParams();
+  const navigate = useNavigate();
   const {
     posts,
     getCreator,
@@ -138,13 +139,14 @@ export function WatchPage() {
 
   return (
     <div className="mx-auto max-w-[1220px] px-3 sm:px-6 py-4 sm:py-6 space-y-4">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+      <button
+        type="button"
+        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+        className="pressable inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Home
-      </Link>
+        Back
+      </button>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-5">

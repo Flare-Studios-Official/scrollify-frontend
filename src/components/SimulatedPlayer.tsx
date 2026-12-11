@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Captions,
   Maximize2,
   Pause,
   Play,
+  RotateCcw,
+  RotateCw,
   Settings2,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useScrollify } from '../context/ScrollifyContext';
 import { VideoChapter } from '../types/scrollify';
 import { formatDuration } from '../utils/format';
 import { MediaImage } from './MediaImage';
@@ -31,6 +34,8 @@ export function SimulatedPlayer({
   externalSeekSeconds,
   onSeekHandled,
 }: SimulatedPlayerProps) {
+  const { playSound } = useScrollify();
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(14);
   const [muted, setMuted] = useState(false);
@@ -38,8 +43,22 @@ export function SimulatedPlayer({
   const [quality, setQuality] = useState<'1080p' | '720p' | '480p'>('1080p');
   const [speed, setSpeed] = useState<number>(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [seekBadge, setSeekBadge] = useState<{ label: string; key: number } | null>(null);
 
   const safeDuration = Math.min(Math.max(durationSeconds, 30), 7200); // Planned max: 2 hours (7200s)
+
+  const togglePlay = () => {
+    setPlaying((p) => {
+      playSound(p ? 'pause' : 'play');
+      return !p;
+    });
+  };
+
+  const skipBy = (delta: number) => {
+    setCurrentTime((prev) => Math.max(0, Math.min(safeDuration, prev + delta)));
+    setSeekBadge({ label: delta > 0 ? `+${delta}s` : `${delta}s`, key: Date.now() });
+    playSound('tap');
+  };
 
   useEffect(() => {
     if (externalSeekSeconds != null) {
@@ -67,10 +86,13 @@ export function SimulatedPlayer({
   const progressPct = Math.min(100, (currentTime / safeDuration) * 100);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black select-none">
+    <div
+      ref={containerRef}
+      className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black shadow-xl select-none"
+    >
       {/* Visual Viewport */}
       <div
-        onClick={() => setPlaying((p) => !p)}
+        onClick={togglePlay}
         className="relative aspect-video w-full cursor-pointer overflow-hidden"
       >
         <MediaImage
@@ -106,6 +128,16 @@ export function SimulatedPlayer({
           </div>
         )}
 
+        {/* Seek Feedback Overlay (-10s / +10s) */}
+        {seekBadge && (
+          <div
+            key={seekBadge.key}
+            className="animate-modal-in pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/70 px-4 py-1.5 font-mono-num text-sm font-bold text-white backdrop-blur-md ring-1 ring-white/20"
+          >
+            {seekBadge.label}
+          </div>
+        )}
+
         {/* Language AI Captions Overlay */}
         {showCaptions && captionsText && (
           <div className="absolute bottom-16 left-4 right-4 flex justify-center pointer-events-none">
@@ -135,11 +167,11 @@ export function SimulatedPlayer({
         </div>
 
         <div className="mt-1 flex items-center justify-between gap-2 text-xs text-zinc-200">
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
-              onClick={() => setPlaying((p) => !p)}
-              className="rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
+              onClick={togglePlay}
+              className="pressable rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
               aria-label={playing ? 'Pause' : 'Play'}
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-white" />}
@@ -147,14 +179,39 @@ export function SimulatedPlayer({
 
             <button
               type="button"
-              onClick={() => setMuted((m) => !m)}
-              className="rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
+              onClick={() => skipBy(-10)}
+              className="pressable rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer hidden sm:inline-flex items-center gap-0.5 text-[11px]"
+              aria-label="Rewind 10 seconds"
+              title="Rewind 10s"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => skipBy(10)}
+              className="pressable rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer hidden sm:inline-flex items-center gap-0.5 text-[11px]"
+              aria-label="Forward 10 seconds"
+              title="Forward 10s"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setMuted((m) => {
+                  playSound(m ? 'unmute' : 'mute');
+                  return !m;
+                })
+              }
+              className="pressable rounded-lg p-1.5 hover:bg-white/10 transition-colors cursor-pointer"
               aria-label={muted ? 'Unmute' : 'Mute'}
             >
               {muted ? <VolumeX className="h-4 w-4 text-zinc-400" /> : <Volume2 className="h-4 w-4" />}
             </button>
 
-            <span className="font-mono text-[11px] text-zinc-300">
+            <span className="font-mono-num text-[11px] text-zinc-300">
               {formatDuration(currentTime)} / {formatDuration(safeDuration)}
             </span>
 
@@ -194,21 +251,21 @@ export function SimulatedPlayer({
             <button
               type="button"
               onClick={() => {
-                const el = document.documentElement;
+                const el = containerRef.current || document.documentElement;
                 if (document.fullscreenElement) {
                   document.exitFullscreen().catch(() => {});
                 } else {
                   el.requestFullscreen?.().catch(() => {});
                 }
               }}
-              className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className="pressable rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               aria-label="Toggle fullscreen"
             >
               <Maximize2 className="h-4 w-4" />
             </button>
 
             {settingsOpen && (
-              <div className="absolute bottom-10 right-0 z-30 w-48 rounded-xl border border-white/15 bg-zinc-900 p-2.5 shadow-2xl space-y-2.5">
+              <div className="animate-modal-in absolute bottom-10 right-0 z-30 w-52 rounded-2xl border border-white/20 bg-zinc-900/90 backdrop-blur-xl p-3 shadow-2xl space-y-2.5">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-zinc-400 mb-1">
                     Quality (Max 1080p)
