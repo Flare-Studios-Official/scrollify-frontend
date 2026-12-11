@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bookmark,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Heart,
   MessageCircle,
   Music2,
@@ -48,6 +50,7 @@ function ReelSlide({
     savedShortIds,
     toggleSaveShort,
     currentUserId,
+    playSound,
     showToast,
   } = useScrollify();
 
@@ -59,6 +62,8 @@ function ReelSlide({
     typeof document !== 'undefined' ? document.hidden : false
   );
   const [videoFailed, setVideoFailed] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [clearScreen, setClearScreen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [doubleTapKey, setDoubleTapKey] = useState(0);
@@ -129,13 +134,17 @@ function ReelSlide({
       if (!isLiked) {
         toggleLikeShort(short.id);
       }
+      playSound('doubleTapHeart');
       setHeartPopKey((k) => k + 1);
       setDoubleTapKey((k) => k + 1);
       lastTapRef.current = 0;
       return;
     }
     lastTapRef.current = now;
-    setPausedByUser((p) => !p);
+    setPausedByUser((p) => {
+      playSound(p ? 'play' : 'pause');
+      return !p;
+    });
   };
 
   return (
@@ -146,9 +155,9 @@ function ReelSlide({
       data-reel-active={isActive ? 'true' : 'false'}
       data-reel-playing={shouldPlay ? 'true' : 'false'}
       data-reel-preload={shouldPreload ? 'auto' : 'metadata'}
-      className="snap-start snap-always relative flex h-full w-full shrink-0 items-center justify-center md:py-4"
+      className="snap-start snap-always relative flex h-full w-full shrink-0 items-center justify-center p-1.5 sm:p-2 md:py-4"
     >
-      <div className="relative h-full w-full md:w-auto md:aspect-[9/16] md:max-h-[860px] overflow-hidden md:rounded-2xl md:border md:border-white/15 bg-black shadow-2xl select-none">
+      <div className="relative h-full w-full md:w-auto md:aspect-[9/16] md:max-h-[860px] overflow-hidden rounded-[22px] sm:rounded-[26px] md:rounded-[28px] border border-white/15 bg-black shadow-2xl select-none">
         {/* Video / Poster Surface */}
         <div onClick={handleStageTap} className="relative h-full w-full cursor-pointer">
           {short.videoUrl && !videoFailed ? (
@@ -161,6 +170,8 @@ function ReelSlide({
               muted={isMuted}
               preload={shouldPreload ? 'auto' : 'metadata'}
               onError={() => setVideoFailed(true)}
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
               onTimeUpdate={(e) => {
                 const v = e.currentTarget;
                 if (v.duration > 0) {
@@ -170,11 +181,13 @@ function ReelSlide({
               }}
               className="h-full w-full object-cover"
             />
-          ) : (
+          ) : null}
+
+          {(!short.videoUrl || videoFailed || !videoReady) && (
             <MediaImage
               src={short.thumbnailUrl}
               alt={short.title}
-              className={`h-full w-full object-cover transition-transform duration-700 ${
+              className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ${
                 shouldPlay ? 'scale-[1.03]' : 'scale-100 brightness-75'
               }`}
             />
@@ -194,17 +207,32 @@ function ReelSlide({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMute();
-              }}
-              className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md ring-1 ring-white/15 hover:bg-black/75 cursor-pointer"
-              aria-label={isMuted ? 'Unmute Reel' : 'Mute Reel'}
-            >
-              {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setClearScreen((c) => !c);
+                }}
+                className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md ring-1 ring-white/15 hover:bg-black/75 cursor-pointer"
+                aria-label={clearScreen ? 'Show Reel controls' : 'Clear screen mode'}
+                title={clearScreen ? 'Show controls' : 'Clear screen'}
+              >
+                {clearScreen ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  playSound(isMuted ? 'unmute' : 'mute');
+                  onToggleMute();
+                }}
+                className="pressable flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md ring-1 ring-white/15 hover:bg-black/75 cursor-pointer"
+                aria-label={isMuted ? 'Unmute Reel' : 'Mute Reel'}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Paused Center Icon */}
@@ -229,7 +257,9 @@ function ReelSlide({
           {/* Bottom Creator Info & Caption */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-5 left-3.5 right-16 space-y-2.5"
+            className={`absolute bottom-5 left-3.5 right-16 space-y-2.5 transition-opacity duration-200 ${
+              clearScreen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
           >
             {creator && (
               <div className="flex items-center gap-2.5">
@@ -279,7 +309,9 @@ function ReelSlide({
           {/* Right Vertical Action Rail (Liquid Glass Buttons) */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-6 right-2.5 flex flex-col items-center gap-3.5"
+            className={`absolute bottom-6 right-2.5 flex flex-col items-center gap-3.5 transition-opacity duration-200 ${
+              clearScreen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
           >
             <button
               type="button"
@@ -469,7 +501,7 @@ export function ShortsPage() {
   };
 
   return (
-    <div className="relative h-[calc(100dvh-4.15rem-env(safe-area-inset-bottom))] md:h-screen w-full bg-[#050507] overflow-hidden">
+    <div className="relative h-[calc(100dvh-4.15rem-env(safe-area-inset-bottom))] md:h-screen w-full bg-[var(--bg-base)] overflow-hidden transition-colors duration-200">
       {/* Continuous Natural Vertical Scroll Container with CSS Snap */}
       <div
         ref={containerRef}
@@ -499,7 +531,7 @@ export function ShortsPage() {
             className={`rounded-full transition-all duration-200 ${
               idx === activeIndex
                 ? 'h-5 w-1.5 bg-[var(--accent-primary)]'
-                : 'h-1.5 w-1.5 bg-white/30'
+                : 'h-1.5 w-1.5 bg-[var(--border-strong)]'
             }`}
           />
         ))}
